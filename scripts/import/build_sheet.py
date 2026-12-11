@@ -9,12 +9,16 @@ from openpyxl.worksheet.datavalidation import DataValidation
 DATA, APP, XLSX = sys.argv[1:4]
 qs = json.load(open(os.path.join(DATA, "questions.json"), encoding="utf8"))
 cs = json.load(open(os.path.join(DATA, "contexts.json"), encoding="utf8"))
+# reading literacy (parsed by parse_reading.py)
+if os.path.exists(os.path.join(DATA, "questions_reading.json")):
+    qs += json.load(open(os.path.join(DATA, "questions_reading.json"), encoding="utf8"))
+    cs += json.load(open(os.path.join(DATA, "contexts_reading.json"), encoding="utf8"))
 
 SUBJECT_NAMES = {
     "kaz_history": "Қазақстан тарихы", "chemistry": "Химия", "biology": "Биология",
     "geography": "География", "world_history": "Дүниежүзі тарихы", "law": "Құқық негіздері",
     "informatics": "Информатика", "math": "Математика", "physics": "Физика",
-    "english": "Ағылшын тілі", "math_literacy": "Математикалық сауаттылық",
+    "english": "Ағылшын тілі", "math_literacy": "Математикалық сауаттылық", "reading_literacy": "Оқу сауаттылығы",
 }
 LET = "ABCDEF"
 
@@ -59,14 +63,14 @@ ENT_PAIRS = [("math", "physics"), ("math", "informatics"), ("math", "geography")
              ("chemistry", "biology"), ("biology", "geography"), ("english", "world_history"),
              ("geography", "english"), ("world_history", "law"), ("world_history", "geography")]
 for a, b in ENT_PAIRS:
-    n = min(len(variants[a]), len(variants[b]), len(variants["kaz_history"]), len(variants["math_literacy"]))
+    n = min(len(variants[a]), len(variants[b]), len(variants["kaz_history"]), len(variants["math_literacy"]), len(variants["reading_literacy"]))
     for v in range(1, n + 1):
         t_rows.append([f"ent-{a}-{b}-v{v}", f"Пробный ҰБТ: {SUBJECT_NAMES[a]} + {SUBJECT_NAMES[b]} — {v}-нұсқа",
-                       "ent", f"math_literacy:{v};kaz_history:{v};{a}:{v};{b}:{v}", 240, "TRUE", "TRUE", "after_close",
+                       "ent", f"math_literacy:{v};reading_literacy:{v};kaz_history:{v};{a}:{v};{b}:{v}", 240, "TRUE", "TRUE", "after_close",
                        3, 1, "", "", ""])
 for s in SUBJECT_NAMES:
     for v in sorted(variants[s]):
-        dur = 30 if s == "kaz_history" else 20 if s == "math_literacy" else 80
+        dur = 30 if s == "kaz_history" else 20 if s in ("math_literacy", "reading_literacy") else 80
         t_rows.append([f"{s}-v{v}", f"{SUBJECT_NAMES[s]} — {v}-нұсқа", "practice", f"{s}:{v}", dur,
                        "TRUE", "TRUE", "immediately", 3, 3, "", "", ""])
 
