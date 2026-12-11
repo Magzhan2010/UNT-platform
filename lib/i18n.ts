@@ -6,7 +6,7 @@ export type Lang = "kk" | "ru";
 export const LANG_COOKIE = "dls_lang";
 export const EXAM_LANG_COOKIE = "dls_exam_lang";
 
-export type TFn = (s: string, vars?: Record<string, string | number>) => string;
+export type TFn = (s: string | null | undefined, vars?: Record<string, string | number>) => string;
 
 // For composite strings (test titles etc.): translate known fragments inside the text.
 const FRAGMENTS = Object.entries(RU)
@@ -32,6 +32,7 @@ function translateRu(s: string): string {
 
 export function makeT(lang: Lang): TFn {
   return (s, vars) => {
+    if (s == null) return "";
     let out = lang === "ru" ? translateRu(s) : s;
     if (vars) for (const [k, v] of Object.entries(vars)) out = out.split(`{${k}}`).join(String(v));
     return out;
