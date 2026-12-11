@@ -9,6 +9,11 @@ import type { AnswerValue, Answers, Attempt, Question, ResultRow, SectionScore, 
 
 export const GRACE_MS = 90_000;
 
+/** Question whose text and options live in the picture (math, physics, english, math literacy). */
+export function isImageOnly(q: Question): boolean {
+  return Boolean(q.image) && Object.values(q.options).every((t) => t.trim().length <= 2);
+}
+
 export function sectionQuestions(all: Question[], subject: string, variant: number): Question[] {
   return all.filter((q) => q.subject === subject && q.variant === variant).sort((a, b) => a.num - b.num);
 }
@@ -59,7 +64,8 @@ export async function buildPayload(test: Test, attempt: Attempt, s: Session): Pr
         const entries = Object.entries(q.options);
         return {
           id: q.id, num: q.num, type: q.type, text: q.text, image: q.image, contextId: q.contextId,
-          options: test.shuffleOptions ? shuffled(entries, rand) : entries,
+          // picture questions: letters are printed inside the image, so their order must stay
+          options: test.shuffleOptions && !isImageOnly(q) ? shuffled(entries, rand) : entries,
           items: q.items,
           points: maxPoints(q),
         };

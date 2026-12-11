@@ -120,12 +120,13 @@ export default async function ResultPage({ params }: { params: Promise<{ attempt
                   <details key={q.id} id={q.id} className="card group scroll-mt-20 p-4 open:shadow-lift">
                     <summary className="flex cursor-pointer list-none items-start gap-3">
                       <Icon className={`mt-0.5 size-5 shrink-0 ${tone}`} />
-                      <span className="min-w-0 flex-1 text-sm"><b className="mr-1.5 text-navy">{q.num}.</b>{q.text.split("\n")[0]}</span>
+                      <span className="min-w-0 flex-1 text-sm"><b className="mr-1.5 text-navy">{q.num}.</b>{q.text.split("\n")[0] || "Суреттегі тапсырма"}</span>
                       <span className="shrink-0 text-xs tabular-nums text-ink-faint">{a?.p ?? 0}/{a?.m ?? 1}</span>
                     </summary>
                     <div className="mt-4 space-y-3 border-t border-line pt-4 text-sm">
                       {ctx && <p className="text-xs text-ink-faint">Мәтін: «{ctx.title}»</p>}
-                      <RichText text={q.text} code={q.subject === "informatics"} className="space-y-2" />
+                      {q.text.trim() && <RichText text={q.text} code={q.subject === "informatics"} className="space-y-2" />}
+                      {q.image && <img src={q.image} alt="" className="w-full max-w-2xl rounded-xl border border-line bg-white" />}
                       <div className="grid gap-2 sm:grid-cols-2">
                         <div className="rounded-xl bg-canvas p-3"><p className="text-xs text-ink-faint">Сіздің жауабыңыз</p><p className="mt-1 whitespace-pre-line font-medium">{show(q, a?.a)}</p></div>
                         <div className="rounded-xl bg-emerald-50 p-3"><p className="text-xs text-emerald-700">Дұрыс жауап</p><p className="mt-1 whitespace-pre-line font-medium text-emerald-900">{correctText(q)}</p></div>

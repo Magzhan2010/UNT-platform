@@ -28,6 +28,8 @@ export function RichText({ text, code = false, className = "" }: { text: string;
         }
         const t = b.lines.join("\n");
         if (!t.trim()) return null;
+        const img = t.trim().match(/^!\[[^\]]*\]\(([^)\s]+)\)$/);
+        if (img) return <img key={i} src={img[1]} alt="" draggable={false} className="w-full rounded-xl border border-line bg-white" />;
         return <p key={i} className="whitespace-pre-line">{t.replace(/\[сурет\]/g, "")}</p>;
       })}
     </div>

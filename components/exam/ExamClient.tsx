@@ -338,8 +338,13 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
                     </button>
                   </div>
                 </div>
-                <RichText text={question.text} code={section.subject === "informatics"} className="mt-4 space-y-2 text-[17px] font-medium leading-relaxed text-ink" />
-                {question.image && <img src={question.image} alt="" className="mt-4 max-h-80 rounded-xl border border-line" />}
+                {question.text.trim() && (
+                  <RichText text={question.text} code={section.subject === "informatics"} className="mt-4 space-y-2 text-[17px] font-medium leading-relaxed text-ink" />
+                )}
+                {question.image && (
+                  <img src={question.image} alt={`${question.num}-сұрақ`} draggable={false}
+                    className={`mt-4 rounded-xl border border-line bg-white ${question.text.trim() ? "max-h-80" : "w-full"}`} />
+                )}
                 <QuestionInput q={question} value={answers[question.id] ?? null} onChange={(v) => setAnswer(question, v)} />
               </motion.section>
             </AnimatePresence>
@@ -497,6 +502,9 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose?: (
 }
 
 function QuestionInput({ q, value, onChange }: { q: ClientQuestion; value: AnswerValue | null; onChange: (v: AnswerValue | null) => void }) {
+  // Picture question: options are printed in the image, we only show answer buttons
+  const pictureOnly = Boolean(q.image) && q.options.every(([, t]) => t.trim().length <= 2);
+  if (pictureOnly) return <PictureInput q={q} value={value} onChange={onChange} />;
   if (q.type === "match") {
     const v = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, string>;
     return (
@@ -551,6 +559,56 @@ function QuestionInput({ q, value, onChange }: { q: ClientQuestion; value: Answe
               <span className={`grid size-8 shrink-0 place-items-center text-sm font-bold transition-colors ${multi ? "rounded-lg" : "rounded-full"} ${on ? "bg-brand text-white" : "bg-canvas text-ink-soft"}`}>{LETTERS[i]}</span>
               <span className={on ? "font-medium text-navy" : ""}>{text}</span>
             </motion.button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function PictureInput({ q, value, onChange }: { q: ClientQuestion; value: AnswerValue | null; onChange: (v: AnswerValue | null) => void }) {
+  const btn = (on: boolean) =>
+    `grid h-12 min-w-12 place-items-center rounded-xl border px-4 text-base font-bold transition ${on ? "border-brand bg-brand text-white shadow-[0_6px_16px_-8px_rgba(47,98,217,.8)]" : "border-line bg-white text-ink-soft hover:border-brand-300 hover:text-brand-700"}`;
+  if (q.type === "match") {
+    const v = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, string>;
+    return (
+      <div className="mt-6 space-y-3">
+        <p className="text-xs font-medium text-brand-700">Әр жолға суреттегі сәйкес жауапты таңдаңыз</p>
+        {q.items.map((item, idx) => {
+          const key = String(idx + 1);
+          return (
+            <div key={key} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-3">
+              <span className="grid size-10 place-items-center rounded-xl bg-navy text-sm font-bold text-white">{item}</span>
+              <span className="text-ink-faint">→</span>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`${item} үшін жауап`}>
+                {q.options.map(([orig, label]) => {
+                  const on = v[key] === orig;
+                  return (
+                    <button key={orig} role="radio" aria-checked={on} className={btn(on)}
+                      onClick={() => onChange({ ...v, [key]: on ? "" : orig })}>{label}</button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    );
+  }
+  const multi = q.type === "multi";
+  const chosen = multi ? (Array.isArray(value) ? value : []) : typeof value === "string" ? [value] : [];
+  return (
+    <div className="mt-6">
+      <p className="mb-3 text-xs font-medium text-brand-700">{multi ? "Бір немесе бірнеше дұрыс жауапты таңдаңыз" : "Дұрыс жауапты таңдаңыз"}</p>
+      <div className="flex flex-wrap gap-2.5" role={multi ? "group" : "radiogroup"}>
+        {q.options.map(([orig, label]) => {
+          const on = chosen.includes(orig);
+          return (
+            <motion.button key={orig} whileTap={{ scale: 0.95 }} role={multi ? "checkbox" : "radio"} aria-checked={on} className={btn(on)}
+              onClick={() => {
+                if (multi) onChange(on ? chosen.filter((x) => x !== orig) : [...chosen, orig].sort());
+                else onChange(on ? null : orig);
+              }}>{label}</motion.button>
           );
         })}
       </div>

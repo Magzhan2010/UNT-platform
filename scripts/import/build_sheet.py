@@ -13,7 +13,8 @@ cs = json.load(open(os.path.join(DATA, "contexts.json"), encoding="utf8"))
 SUBJECT_NAMES = {
     "kaz_history": "Қазақстан тарихы", "chemistry": "Химия", "biology": "Биология",
     "geography": "География", "world_history": "Дүниежүзі тарихы", "law": "Құқық негіздері",
-    "informatics": "Информатика",
+    "informatics": "Информатика", "math": "Математика", "physics": "Физика",
+    "english": "Ағылшын тілі", "math_literacy": "Математикалық сауаттылық",
 }
 LET = "ABCDEF"
 
@@ -30,8 +31,22 @@ for q in qs:
                    "TRUE" if (q["flag"] or q["needs_image"]) else "FALSE",
                    (q["note"] + (" | суретті image_url-ға қосу керек" if q["needs_image"] else "")).strip(" |")])
 
+# image-based questions (math, physics, english, math literacy) cut from PDFs
+img_q_path = os.path.join(DATA, "questions_img.json")
+img_c_path = os.path.join(DATA, "contexts_img.json")
+img_qs = json.load(open(img_q_path, encoding="utf8")) if os.path.exists(img_q_path) else []
+img_cs = json.load(open(img_c_path, encoding="utf8")) if os.path.exists(img_c_path) else []
+for q in img_qs:
+    qid = f"{q['subject']}-v{q['variant']}-q{q['num']}"
+    items = q["items"] + ["", ""]
+    q_rows.append([qid, q["subject"], q["variant"], q["num"], q["type"], q["context_id"], "",
+                   *[q["options"].get(l, "") for l in LET], items[0], items[1], q["answer"], q["image"],
+                   "FALSE", "сұрақ суретте (PDF-тен)"])
+    qs.append({**q, "variants_only": True})
+
 C_HEADERS = ["id", "subject", "variant", "title", "text"]
 c_rows = [[c["id"], c["subject"], c["variant"], c["title"], c["text"]] for c in cs]
+c_rows += [[c["id"], c["subject"], c["variant"], "Мәтін", f"![]({c['image']})"] for c in img_cs]
 
 variants = {}
 for q in qs:
@@ -40,24 +55,25 @@ for q in qs:
 T_HEADERS = ["test_id", "title", "kind", "sections", "duration_min", "active", "shuffle_options",
              "show_answers", "max_violations", "attempts_allowed", "classes", "open_from", "close_at"]
 t_rows = []
-ENT_PAIRS = [("chemistry", "biology"), ("biology", "geography"),
-             ("world_history", "law"), ("world_history", "geography")]
+ENT_PAIRS = [("math", "physics"), ("math", "informatics"), ("math", "geography"),
+             ("chemistry", "biology"), ("biology", "geography"), ("english", "world_history"),
+             ("geography", "english"), ("world_history", "law"), ("world_history", "geography")]
 for a, b in ENT_PAIRS:
-    n = min(len(variants[a]), len(variants[b]), len(variants["kaz_history"]))
+    n = min(len(variants[a]), len(variants[b]), len(variants["kaz_history"]), len(variants["math_literacy"]))
     for v in range(1, n + 1):
         t_rows.append([f"ent-{a}-{b}-v{v}", f"Пробный ҰБТ: {SUBJECT_NAMES[a]} + {SUBJECT_NAMES[b]} — {v}-нұсқа",
-                       "ent", f"kaz_history:{v};{a}:{v};{b}:{v}", 190, "TRUE", "TRUE", "after_close",
+                       "ent", f"math_literacy:{v};kaz_history:{v};{a}:{v};{b}:{v}", 240, "TRUE", "TRUE", "after_close",
                        3, 1, "", "", ""])
 for s in SUBJECT_NAMES:
     for v in sorted(variants[s]):
-        dur = 30 if s == "kaz_history" else 80
+        dur = 30 if s == "kaz_history" else 20 if s == "math_literacy" else 80
         t_rows.append([f"{s}-v{v}", f"{SUBJECT_NAMES[s]} — {v}-нұсқа", "practice", f"{s}:{v}", dur,
                        "TRUE", "TRUE", "immediately", 3, 3, "", "", ""])
 
 S_HEADERS = ["id", "full_name", "class", "login", "password", "role", "profile_subjects", "target_score"]
 s_rows = [
     ["t001", "Мұғалім (демо)", "", "teacher", "teacher123", "teacher", "", ""],
-    ["s001", "Демо Оқушы", "11A", "demo", "demo123", "student", "chemistry,biology", 120],
+    ["s001", "Демо Оқушы", "11A", "demo", "demo123", "student", "chemistry,biology", 110],
     ["s002", "Айгерім Сериккызы", "11A", "aigerim", "change-me", "student", "world_history,law", 110],
     ["s003", "Нұрлан Асқаров", "11B", "nurlan", "change-me", "student", "chemistry,biology", 125],
 ]

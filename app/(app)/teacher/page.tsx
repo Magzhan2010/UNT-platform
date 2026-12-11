@@ -45,7 +45,7 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
     for (const sec of tr[0].sections) {
       for (const q of sectionQuestions(questions, sec.subject, sec.variant)) {
         const full = tr.filter((r) => { const a = r.answers[q.id]; return a && a.p === a.m; }).length;
-        difficulty.push({ label: `${subjectName(q.subject)} · ${q.num}. ${q.text.split("\n")[0].slice(0, 70)}`, value: full, max: tr.length, sub: `${Math.round((full / tr.length) * 100)}% толық дұрыс` });
+        difficulty.push({ label: `${subjectName(q.subject)} · ${q.num}. ${(q.text.split("\n")[0] || "суреттегі тапсырма").slice(0, 70)}`, value: full, max: tr.length, sub: `${Math.round((full / tr.length) * 100)}% толық дұрыс` });
       }
     }
     difficulty.sort((a, b) => a.value / a.max - b.value / b.max);
