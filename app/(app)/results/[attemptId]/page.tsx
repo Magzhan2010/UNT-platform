@@ -6,12 +6,11 @@ import { BarList, FadeIn, ScoreRing } from "@/components/charts";
 import { RichText } from "@/components/RichText";
 import { PageHeader, Pct } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
-import { getContexts, getEvents, getQuestions, getResults, getTest } from "@/lib/db";
+import { getContexts, getQuestions, getResults, getResultsOf, getSnapshot, getTest } from "@/lib/db";
 import { answersVisible, sectionQuestions, VIOLATION_TYPES } from "@/lib/exam";
-import { parseMatch } from "@/lib/scoring";
+import { correctAnswer, showAnswer } from "@/lib/answer-format";
 import { fmtDate, fmtDuration, TYPE_LABELS } from "@/lib/stats";
 import { subjectName } from "@/lib/subjects";
-import type { AnswerValue, Question } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Нәтиже" };
 export const dynamic = "force-dynamic";
@@ -27,31 +26,15 @@ const EVENT_LABEL: Record<string, string> = {
   copy: "Көшіру әрекеті", paste: "Қою әрекеті", context_menu: "Оң жақ мәзір", devtools_key: "DevTools пернелері", print_key: "Скриншот/басып шығару",
 };
 
-function show(q: Question, v: AnswerValue | null | undefined): string {
-  if (v == null) return "—";
-  if (q.type === "match" && typeof v === "object" && !Array.isArray(v)) {
-    return q.items.map((it, i) => `${i + 1}) ${it.slice(0, 40)} → ${q.options[v[String(i + 1)]] ?? "—"}`).join("\n");
-  }
-  const ls = Array.isArray(v) ? v : String(v).split(",");
-  return ls.map((l) => q.options[l] ?? l).join("; ");
-}
-function correctText(q: Question): string {
-  if (q.type === "match") {
-    const m = parseMatch(q.answer);
-    return q.items.map((it, i) => `${i + 1}) ${it.slice(0, 40)} → ${q.options[m[String(i + 1)]] ?? "?"}`).join("\n");
-  }
-  return q.answer.split(",").map((l) => q.options[l] ?? l).join("; ");
-}
-
 export default async function ResultPage({ params }: { params: Promise<{ attemptId: string }> }) {
   const { attemptId } = await params;
   const id = decodeURIComponent(attemptId);
   const s = await requireSession();
-  const r = (await getResults(true)).find((x) => x.attemptId === id);
+  const r = (s.role === "teacher" ? await getResults() : await getResultsOf(s.sid)).find((x) => x.attemptId === id);
   if (!r || (r.studentId !== s.sid && s.role !== "teacher")) notFound();
   const [test, all, contexts] = await Promise.all([getTest(r.testId), getQuestions(), getContexts()]);
   const visible = s.role === "teacher" || answersVisible(test);
-  const events = s.role === "teacher" ? (await getEvents(id)).filter((e) => VIOLATION_TYPES.has(e.type)) : [];
+  const events = s.role === "teacher" ? ((await getSnapshot(id))?.log ?? []).filter((e) => VIOLATION_TYPES.has(e.type)) : [];
 
   const byType = new Map<string, { got: number; max: number }>();
   r.sections.forEach((sec) => Object.entries(sec.byType).forEach(([k, t]) => {
@@ -128,8 +111,8 @@ export default async function ResultPage({ params }: { params: Promise<{ attempt
                       {q.text.trim() && <RichText text={q.text} code={q.subject === "informatics"} className="space-y-2" />}
                       {q.image && <img src={q.image} alt="" className="w-full max-w-2xl rounded-xl border border-line bg-white" />}
                       <div className="grid gap-2 sm:grid-cols-2">
-                        <div className="rounded-xl bg-canvas p-3"><p className="text-xs text-ink-faint">Сіздің жауабыңыз</p><p className="mt-1 whitespace-pre-line font-medium">{show(q, a?.a)}</p></div>
-                        <div className="rounded-xl bg-emerald-50 p-3"><p className="text-xs text-emerald-700">Дұрыс жауап</p><p className="mt-1 whitespace-pre-line font-medium text-emerald-900">{correctText(q)}</p></div>
+                        <div className="rounded-xl bg-canvas p-3"><p className="text-xs text-ink-faint">Сіздің жауабыңыз</p><p className="mt-1 whitespace-pre-line font-medium">{showAnswer(q, a?.a)}</p></div>
+                        <div className="rounded-xl bg-emerald-50 p-3"><p className="text-xs text-emerald-700">Дұрыс жауап</p><p className="mt-1 whitespace-pre-line font-medium text-emerald-900">{correctAnswer(q)}</p></div>
                       </div>
                     </div>
                   </details>

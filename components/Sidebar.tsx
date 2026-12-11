@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { BarChart3, ClipboardList, LayoutDashboard, LogOut, Menu, User, Users, X } from "lucide-react";
+import { BarChart3, ClipboardList, KeyRound, LayoutDashboard, LogOut, Menu, User, Users, X } from "lucide-react";
 import { useState } from "react";
 import { Logo } from "./Logo";
 
@@ -14,6 +14,7 @@ const STUDENT_NAV = [
 ];
 const TEACHER_NAV = [
   { href: "/teacher", label: "Сынып шолуы", icon: Users },
+  { href: "/teacher/accounts", label: "Аккаунттар", icon: KeyRound },
   { href: "/tests", label: "Тесттер", icon: ClipboardList },
   { href: "/profile", label: "Профиль", icon: User },
 ];
@@ -29,7 +30,7 @@ export function Sidebar({ name, cls, role }: { name: string; cls: string; role: 
       <div className="px-5 pt-6"><Logo /></div>
       <nav className="mt-8 flex-1 space-y-1 px-3" aria-label="Негізгі мәзір">
         {nav.map(({ href, label, icon: Icon }) => {
-          const active = path === href || (href !== "/dashboard" && path.startsWith(href + "/"));
+          const active = path === href || (href !== "/dashboard" && path.startsWith(href + "/") && !nav.some((n) => n.href !== href && n.href.startsWith(href) && path.startsWith(n.href)));
           return (
             <Link key={href} href={href} onClick={() => setOpen(false)}
               className={`relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${active ? "text-brand-700" : "text-ink-soft hover:bg-brand-50/60 hover:text-ink"}`}>

@@ -51,10 +51,23 @@ export interface Student {
   fullName: string;
   className: string;
   login: string;
+  email: string;
+  /** teachers only (from the Students tab); students log in with an id-derived or self-chosen password */
   password: string;
   role: Role;
   profileSubjects: string[];
   targetScore: number | null;
+  photoUrl: string | null;
+  mentor: string;
+  source: "dss" | "sheet";
+}
+
+/** Latest answer state of an attempt, sent by the exam page every few seconds. */
+export interface Snapshot {
+  answers: Answers;
+  violations: number;
+  log: { ts: string; type: string; detail: string }[];
+  receivedAt: string;
 }
 
 export interface Attempt {

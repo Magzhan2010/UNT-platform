@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { checkStudentPassword } from "./accounts";
 import { getStudents } from "./db";
 import { readSessionToken, SESSION_COOKIE, sha256Hex, signPayload } from "./session-token";
 import type { Session, Student } from "./types";
@@ -27,8 +28,11 @@ async function passwordMatches(stored: string, given: string): Promise<boolean> 
 
 export async function login(loginName: string, password: string): Promise<Student | null> {
   const students = await getStudents();
-  const user = students.find((s) => s.login === loginName.trim().toLowerCase());
-  if (!user || !(await passwordMatches(user.password, password))) return null;
+  const name = loginName.trim().toLowerCase();
+  const user = students.find((s) => s.login === name || s.email.toLowerCase() === name || s.id === name);
+  if (!user) return null;
+  const ok = user.source === "dss" ? await checkStudentPassword(user.id, password) : await passwordMatches(user.password, password);
+  if (!ok) return null;
   const session: Session = {
     sid: user.id, name: user.fullName, role: user.role, cls: user.className,
     exp: Date.now() + SESSION_HOURS * 3600_000,

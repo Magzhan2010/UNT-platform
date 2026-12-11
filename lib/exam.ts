@@ -1,11 +1,11 @@
 import "server-only";
-import { getAttempts, getContexts, getEvents, getQuestions, getResults, getStudent, getTest, getTests, saveResult } from "./db";
+import { getAllAttempts, getAttemptsOf, getContexts, getQuestions, getResultsOf, getSnapshot, getStudent, getTests, saveResult } from "./db";
 import type { ClientSection, ExamPayload } from "./exam-types";
 import { hashString, mulberry32, shuffled } from "./rng";
 import { maxPoints, scoreQuestion, typeKey } from "./scoring";
 import { signPayload } from "./session-token";
 import { SUBJECTS, subjectName } from "./subjects";
-import type { AnswerValue, Answers, Attempt, Question, ResultRow, SectionScore, Session, Test } from "./types";
+import type { Answers, Attempt, Question, ResultRow, SectionScore, Session, Test } from "./types";
 
 export const GRACE_MS = 90_000;
 
@@ -25,7 +25,7 @@ export type Availability =
 export async function availability(
   test: Test, s: Session, pre?: { results: ResultRow[]; attempts: Attempt[] },
 ): Promise<Availability> {
-  const [results, attempts] = pre ? [pre.results, pre.attempts] : await Promise.all([getResults(true), getAttempts(true)]);
+  const [results, attempts] = pre ? [pre.results, pre.attempts] : await Promise.all([getResultsOf(s.sid), getAttemptsOf(s.sid)]);
   const mine = results.filter((r) => r.studentId === s.sid && r.testId === test.id);
   const used = mine.length;
   const finished = new Set(results.map((r) => r.attemptId));
@@ -155,50 +155,30 @@ export async function finalize(opts: {
   return row;
 }
 
-/** Answers + violation count reconstructed from the event log (every step is recorded there). */
-export function replayEvents(events: { type: string; detail: string }[]): { answers: Answers; violations: number } {
-  const answers: Answers = {};
-  let violations = 0;
-  for (const e of events) {
-    if (e.type === "answer") {
-      try {
-        const { q, v } = JSON.parse(e.detail) as { q: string; v: AnswerValue | null };
-        if (v == null) delete answers[q];
-        else answers[q] = v;
-      } catch { /* ignore malformed */ }
-    } else if (VIOLATION_TYPES.has(e.type)) {
-      violations++;
-    }
-  }
-  return { answers, violations };
-}
-
 export const VIOLATION_TYPES = new Set(["tab_hidden", "window_blur", "fullscreen_exit", "copy", "paste", "context_menu", "devtools_key", "print_key"]);
 
 /**
  * Attempts whose time ran out without a submission (closed tab, lost power…) are graded
- * from the event log, so no work is lost and nothing can be "re-tried" by closing the page.
+ * from the last answer snapshot the exam page sent, so no work is lost and closing the page gives no retry.
  */
 export async function finalizeExpired(studentId?: string): Promise<number> {
-  const [attempts, results, tests] = await Promise.all([getAttempts(true), getResults(true), getTests()]);
-  const done = new Set(results.map((r) => r.attemptId));
+  const attempts = studentId ? await getAttemptsOf(studentId) : await getAllAttempts();
   const now = Date.now();
-  const expired = attempts.filter(
-    (a) => !done.has(a.attemptId) && a.deadline.getTime() + GRACE_MS < now && (!studentId || a.studentId === studentId),
-  );
+  const expired = attempts.filter((a) => a.deadline.getTime() + GRACE_MS < now);
   if (expired.length === 0) return 0;
-  const events = await getEvents();
+  const students = Array.from(new Set(expired.map((a) => a.studentId)));
+  const done = new Set((await Promise.all(students.map(getResultsOf))).flat().map((r) => r.attemptId));
+  const todo = expired.filter((a) => !done.has(a.attemptId));
+  if (todo.length === 0) return 0;
+  const tests = await getTests();
   let n = 0;
-  for (const a of expired) {
-    const test = tests.find((t) => t.id === a.testId) ?? (await getTest(a.testId));
+  for (const a of todo) {
+    const test = tests.find((t) => t.id === a.testId);
     if (!test) continue;
-    const limit = a.deadline.getTime() + GRACE_MS;
-    const { answers, violations } = replayEvents(
-      events.filter((e) => e.attemptId === a.attemptId && new Date(e.ts).getTime() <= limit),
-    );
+    const snap = await getSnapshot(a.attemptId);
     await finalize({
-      test, attemptId: a.attemptId, studentId: a.studentId, startedAt: a.startedAt.getTime(), answers,
-      violations, status: "expired_autograded", submittedAt: a.deadline,
+      test, attemptId: a.attemptId, studentId: a.studentId, startedAt: a.startedAt.getTime(),
+      answers: snap?.answers ?? {}, violations: snap?.violations ?? 0, status: "expired_autograded", submittedAt: a.deadline,
     });
     n++;
   }

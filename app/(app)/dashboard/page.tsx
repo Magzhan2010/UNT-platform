@@ -4,7 +4,8 @@ import { ArrowRight, ArrowUpRight, Award, ClipboardList, Clock, Target, Trending
 import { BarList, FadeIn, LineChart, ScoreRing } from "@/components/charts";
 import { EmptyState, PageHeader, Pct, StatCard } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
-import { getAttempts, getResults, getStudent, getTests } from "@/lib/db";
+import { getAttemptsOf, getDirection, getResultsOf, getStudent, getTests } from "@/lib/db";
+import { pairOf, testMatchesPair } from "@/lib/directions";
 import { availability, finalizeExpired } from "@/lib/exam";
 import { fmtDate, studentStats } from "@/lib/stats";
 import { subjectName } from "@/lib/subjects";
@@ -15,12 +16,12 @@ export const dynamic = "force-dynamic";
 export default async function Dashboard() {
   const s = await requireSession();
   await finalizeExpired(s.sid);
-  const [results, tests, student, attempts] = await Promise.all([getResults(true), getTests(), getStudent(s.sid), getAttempts(true)]);
-  const mine = results.filter((r) => r.studentId === s.sid);
+  const [results, tests, student, attempts, direction] = await Promise.all([getResultsOf(s.sid), getTests(), getStudent(s.sid), getAttemptsOf(s.sid), getDirection(s.sid)]);
+  const mine = results;
   const st = studentStats(mine);
 
   // Assigned ENT trial tests that are currently open for this student
-  const entTests = tests.filter((t) => t.kind === "ent" && t.active);
+  const entTests = tests.filter((t) => t.kind === "ent" && t.active && (!direction?.pair || testMatchesPair(t.sections, direction.pair)));
   const upcoming: { id: string; title: string; mins: number; closeAt: Date | null }[] = [];
   for (const t of entTests) {
     if (upcoming.length >= 3) break;
@@ -29,7 +30,8 @@ export default async function Dashboard() {
   }
 
   const lastEnt = st.ent.at(-1);
-  const target = student?.targetScore ?? null;
+  const target = direction?.targetScore ?? student?.targetScore ?? null;
+  const pair = pairOf(direction?.pair);
   const firstName = s.name.split(" ")[0];
 
   return (
@@ -37,6 +39,17 @@ export default async function Dashboard() {
       <PageHeader eyebrow={fmtDate(new Date())} title={`Сәлем, ${firstName}!`}
         desc="Мұнда сіздің пробный ҰБТ нәтижелеріңіз бен келесі қадамдарыңыз."
         action={<Link href="/tests" className="btn-primary">Тест тапсыру <ArrowRight className="size-4" /></Link>} />
+
+      {!direction && s.role === "student" && (
+        <Link href="/profile#direction" className="card mb-6 flex items-center justify-between gap-4 border-brand-200 bg-brand-50/60 p-5 transition hover:shadow-lift animate-fade-up">
+          <div>
+            <p className="font-semibold text-navy">Бағытыңызды таңдаңыз</p>
+            <p className="mt-0.5 text-sm text-ink-soft">Бейіндік пәндер, мамандық, университет және мақсат балы — платформа тесттер мен аналитиканы соған бейімдейді.</p>
+          </div>
+          <ArrowRight className="size-5 shrink-0 text-brand" />
+        </Link>
+      )}
+      {pair && <p className="mb-4 text-sm text-ink-soft">Бағыт: <b className="text-navy">{direction?.field}</b>{direction?.specialty ? ` · ${direction.specialty}` : ""} · {pair.label}</p>}
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard icon={ClipboardList} label="Тапсырылған тест" value={st.total} hint="барлық әрекеттер" />

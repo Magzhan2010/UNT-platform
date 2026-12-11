@@ -1,60 +1,59 @@
 import type { Metadata } from "next";
-import { Database, GraduationCap, KeyRound, Target, User } from "lucide-react";
-import { FadeIn, ScoreRing } from "@/components/charts";
-import { PageHeader } from "@/components/ui";
+import { Compass, KeyRound } from "lucide-react";
+import { FadeIn } from "@/components/charts";
+import { IdentityCard, SchoolStats, TargetRing } from "@/components/StudentPanels";
+import { PageHeader, StatCard } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
-import { getResults, getStudent, storageMode } from "@/lib/db";
+import { getDirection, getResultsOf, storageMode } from "@/lib/db";
+import { dssStudent } from "@/lib/dss";
 import { studentStats } from "@/lib/stats";
-import { subjectName } from "@/lib/subjects";
+import { Award, ClipboardList, TrendingUp } from "lucide-react";
+import { DirectionForm, PasswordForm } from "./forms";
 
 export const metadata: Metadata = { title: "Профиль" };
 export const dynamic = "force-dynamic";
 
 export default async function Profile() {
   const s = await requireSession();
-  const [student, results] = await Promise.all([getStudent(s.sid), getResults(true)]);
-  const st = studentStats(results.filter((r) => r.studentId === s.sid));
+  if (s.role === "teacher") {
+    return (
+      <>
+        <PageHeader eyebrow="Профиль" title={s.name} desc="Мұғалім аккаунты." />
+        <div className="card p-6 text-sm text-ink-soft">Дерекқор: <b className="text-navy">{storageMode()}</b>. Мұғалім құпиясөзі Students кестесінде өзгертіледі.</div>
+      </>
+    );
+  }
+  const [dss, results, direction] = await Promise.all([dssStudent(s.sid), getResultsOf(s.sid), getDirection(s.sid)]);
+  const st = studentStats(results);
   const bestEnt = st.ent.reduce((b, r) => Math.max(b, r.score), 0);
-  const target = student?.targetScore ?? null;
-  const entMax = st.ent.at(-1)?.maxScore ?? 120;
-
-  const rows = [
-    { icon: User, label: "Аты-жөні", value: student?.fullName ?? s.name },
-    { icon: GraduationCap, label: s.role === "teacher" ? "Рөлі" : "Сынып", value: s.role === "teacher" ? "Мұғалім" : student?.className || "—" },
-    { icon: KeyRound, label: "Логин", value: student?.login ?? "—" },
-    { icon: Target, label: "Бейіндік пәндер", value: student?.profileSubjects.length ? student.profileSubjects.map(subjectName).join(" + ") : "—" },
-  ];
+  const entMax = st.ent.at(-1)?.maxScore ?? 130;
 
   return (
     <>
-      <PageHeader eyebrow="Профиль" title={student?.fullName ?? s.name} desc="Деректерді мұғалім Google Sheets кестесінде (Students) өзгертеді." />
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <FadeIn className="card divide-y divide-line">
-          {rows.map(({ icon: Icon, label, value }) => (
-            <div key={label} className="flex items-center gap-4 px-6 py-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand"><Icon className="size-4" /></span>
-              <span className="w-40 text-sm text-ink-soft">{label}</span>
-              <span className="font-medium">{value}</span>
-            </div>
-          ))}
-          {s.role === "teacher" && (
-            <div className="flex items-center gap-4 px-6 py-4">
-              <span className="grid size-9 place-items-center rounded-xl bg-brand-50 text-brand"><Database className="size-4" /></span>
-              <span className="w-40 text-sm text-ink-soft">Дерекқор</span>
-              <span className="font-medium">{storageMode() === "google-sheets" ? "Google Sheets қосылған" : "Локалды режим (Google Sheets қосылмаған)"}</span>
-            </div>
-          )}
-        </FadeIn>
-        {s.role === "student" && (
-          <FadeIn className="card flex flex-col items-center p-6 text-center" delay={0.08}>
-            <h2 className="self-start font-semibold text-navy">Мақсатқа дейін</h2>
-            <div className="mt-5"><ScoreRing value={bestEnt} max={target ?? entMax} label={target ? `мақсат ${target}` : `/ ${entMax}`} /></div>
-            <p className="mt-4 text-sm text-ink-soft">
-              {target ? (bestEnt >= target ? "Мақсатқа жеттіңіз — енді тұрақтылық маңызды." : `Үздік нәтижеңізден мақсатқа дейін ${target - bestEnt} балл.`) : "Мақсат балын мұғаліміңізге айтыңыз — кестеге енгізеді."}
-            </p>
-          </FadeIn>
-        )}
+      <PageHeader eyebrow="Профиль" title="Менің профилім" desc="Мектеп деректері DLS жүйесінен автоматты түрде алынады. Бағытыңызды өзіңіз толтырасыз." />
+      <IdentityCard name={dss?.name ?? s.name} cls={s.cls} dss={dss} />
+
+      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <StatCard icon={ClipboardList} label="Тапсырылған тест" value={st.total} />
+        <StatCard icon={TrendingUp} label="Орташа нәтиже" value={`${st.avg}%`} delay={60} />
+        <StatCard icon={Award} label="Үздік пробный ҰБТ" value={st.ent.length ? `${bestEnt}/${entMax}` : "—"} delay={120} />
       </div>
+
+      <div className="mt-6"><SchoolStats dss={dss} /></div>
+
+      <div id="direction" className="mt-6 grid scroll-mt-6 gap-6 lg:grid-cols-[1fr_320px]">
+        <FadeIn className="card p-6">
+          <h2 className="flex items-center gap-2 font-semibold text-navy"><Compass className="size-4 text-brand" /> Менің бағытым</h2>
+          <p className="mb-6 mt-1 text-sm text-ink-soft">Қай салаға, қай университетке түскіңіз келеді? Мұғалім осыған қарап дайындықты жоспарлайды.</p>
+          <DirectionForm value={direction} />
+        </FadeIn>
+        <TargetRing best={bestEnt} target={direction?.targetScore ?? null} max={entMax} />
+      </div>
+
+      <FadeIn className="card mt-6 p-6">
+        <h2 className="mb-5 flex items-center gap-2 font-semibold text-navy"><KeyRound className="size-4 text-brand" /> Құпиясөз</h2>
+        <PasswordForm />
+      </FadeIn>
     </>
   );
 }

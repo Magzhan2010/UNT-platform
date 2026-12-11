@@ -26,7 +26,7 @@ export default function LoginPage() {
         <div className="w-full max-w-sm animate-fade-up">
           <div className="lg:hidden"><Logo /></div>
           <h2 className="mt-8 text-2xl font-bold tracking-tight text-navy lg:mt-0">Қош келдіңіз</h2>
-          <p className="mt-1.5 text-sm text-ink-soft">Логин мен құпиясөзді мұғаліміңіз береді.</p>
+          <p className="mt-1.5 text-sm text-ink-soft">Мектеп email-ы және мұғалім берген құпиясөз.</p>
           <div className="mt-8"><LoginForm /></div>
         </div>
       </section>

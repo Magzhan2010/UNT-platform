@@ -1,5 +1,10 @@
 # DLS · Пробный ҰБТ
 
+> **Оқушылар** — DLS Student Data API-дан (11-сынып) автоматты түрде. Логин — мектеп email-ы, бастапқы құпиясөз мұғалімнің «Аккаунттар» бетінде (оқушы профильде өзгерте алады).
+> **Тірі деректер** (әрекеттер, нәтижелер, жауап снапшоттары, бағыттар, құпиясөздер) — `lib/kv.ts`: Upstash Redis (қосылса) → Vercel Blob (private) → локалды файлдар.
+> **Env:** `SESSION_SECRET`, `ACCOUNT_SECRET` (өзгертпеңіз — бастапқы құпиясөздер содан шығады), `DLS_API_KEY`, `BLOB_READ_WRITE_TOKEN` немесе `KV_REST_API_URL`/`KV_REST_API_TOKEN`.
+
+
 Платформа пробного ЕНТ для 11 классов Divergents Leadership School.
 Next.js 15 (App Router) · TypeScript · Tailwind CSS · Framer Motion · Google Sheets как база данных.
 

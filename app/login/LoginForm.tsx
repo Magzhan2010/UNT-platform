@@ -8,8 +8,8 @@ export function LoginForm() {
   return (
     <form action={action} className="space-y-4">
       <div className="space-y-1.5">
-        <label htmlFor="login" className="label">Логин</label>
-        <input id="login" name="login" required autoComplete="username" className="input" placeholder="мысалы, aigerim" />
+        <label htmlFor="login" className="label">Email немесе логин</label>
+        <input id="login" name="login" required autoComplete="username" className="input" placeholder="аты.жөні@dls.edu.kz" type="text" inputMode="email" />
       </div>
       <div className="space-y-1.5">
         <label htmlFor="password" className="label">Құпиясөз</label>

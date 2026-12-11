@@ -72,10 +72,7 @@ for s in SUBJECT_NAMES:
 
 S_HEADERS = ["id", "full_name", "class", "login", "password", "role", "profile_subjects", "target_score"]
 s_rows = [
-    ["t001", "Мұғалім (демо)", "", "teacher", "teacher123", "teacher", "", ""],
-    ["s001", "Демо Оқушы", "11A", "demo", "demo123", "student", "chemistry,biology", 110],
-    ["s002", "Айгерім Сериккызы", "11A", "aigerim", "change-me", "student", "world_history,law", 110],
-    ["s003", "Нұрлан Асқаров", "11B", "nurlan", "change-me", "student", "chemistry,biology", 125],
+    ["t001", "Мұғалім", "", "teacher", "sha256:22fc963f9e182fa76acdf0a342fa9cc4fc24726703ffea0274c6215b1a55f13f", "teacher", "", ""],
 ]
 R_HEADERS = ["submitted_at", "attempt_id", "student_id", "student_name", "class", "test_id", "test_title",
              "score", "max_score", "percent", "section_scores", "duration_sec", "violations", "status", "answers"]

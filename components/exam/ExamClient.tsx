@@ -14,10 +14,10 @@ import { SolubilityTable } from "./SolubilityTable";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
-const FLUSH_MS = 8000;
+const FLUSH_MS = 10_000;
 
 type Pos = { s: number; q: number };
-interface Saved { answers: Answers; flagged: string[]; violations: number; pos: Pos }
+interface Saved { answers: Answers; flagged: string[]; violations: number; pos: Pos; log?: { ts: string; type: string; detail: string }[] }
 type Violation = "tab_hidden" | "window_blur" | "fullscreen_exit" | "copy" | "paste" | "context_menu" | "devtools_key" | "print_key";
 
 const VIOLATION_TEXT: Record<Violation, string> = {
@@ -59,7 +59,10 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const queue = useRef<{ ts: string; type: string; detail: string }[]>([]);
+  // Full step log of this attempt; the whole state is sent to the server as a snapshot.
+  const logRef = useRef<{ ts: string; type: string; detail: string }[]>(initial.log ?? []);
+  const dirty = useRef(true);
+  const intervalMs = useRef(FLUSH_MS);
   const submittedRef = useRef(false);
   const violationsRef = useRef(violations);
   const answersRef = useRef(answers);
@@ -72,35 +75,48 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
   // ---------- persistence ----------
   useEffect(() => {
     try {
-      localStorage.setItem(storeKey, JSON.stringify({ answers, flagged: Array.from(flagged), violations, pos } satisfies Saved));
+      localStorage.setItem(storeKey, JSON.stringify({ answers, flagged: Array.from(flagged), violations, pos, log: logRef.current.slice(-1500) } satisfies Saved));
     } catch { /* storage full / disabled */ }
   }, [answers, flagged, violations, pos, storeKey]);
 
   const log = useCallback((type: string, detail = "") => {
-    queue.current.push({ ts: new Date().toISOString(), type, detail });
+    logRef.current.push({ ts: new Date().toISOString(), type, detail });
+    dirty.current = true;
   }, []);
 
+  const snapshot = useCallback(() => JSON.stringify({
+    token: payload.token, answers: answersRef.current, violations: violationsRef.current, log: logRef.current.slice(-1500),
+  }), [payload.token]);
+
   const flush = useCallback(async (beacon = false) => {
-    if (queue.current.length === 0) return;
-    const events = queue.current.splice(0, queue.current.length);
-    const body = JSON.stringify({ token: payload.token, events });
+    if (!dirty.current || submittedRef.current) return;
+    dirty.current = false;
     if (beacon && navigator.sendBeacon) {
-      navigator.sendBeacon("/api/exam/events", new Blob([body], { type: "text/plain" }));
+      const ok = navigator.sendBeacon("/api/exam/events", new Blob([snapshot()], { type: "text/plain" }));
+      if (!ok) dirty.current = true;
       return;
     }
     try {
-      const res = await fetch("/api/exam/events", { method: "POST", body, keepalive: true, headers: { "Content-Type": "application/json" } });
+      const res = await fetch("/api/exam/events", { method: "POST", body: snapshot(), headers: { "Content-Type": "application/json" } });
       if (!res.ok) throw new Error(String(res.status));
+      const j = (await res.json()) as { interval?: number };
+      if (j.interval) intervalMs.current = j.interval;
     } catch {
-      queue.current.unshift(...events); // retry next tick
+      dirty.current = true; // retry next tick
     }
-  }, [payload.token]);
+  }, [snapshot]);
 
   useEffect(() => {
-    const id = setInterval(() => void flush(), FLUSH_MS);
+    let alive = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const tick = async () => {
+      await flush();
+      if (alive) timer = setTimeout(tick, intervalMs.current);
+    };
+    timer = setTimeout(tick, 3000);
     const onHide = () => void flush(true);
     window.addEventListener("pagehide", onHide);
-    return () => { clearInterval(id); window.removeEventListener("pagehide", onHide); };
+    return () => { alive = false; clearTimeout(timer); window.removeEventListener("pagehide", onHide); };
   }, [flush]);
 
   // ---------- timer (server clock) ----------
@@ -119,12 +135,11 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
     submittedRef.current = true;
     setSubmitting(true);
     log("submit", reason);
-    await flush();
     try {
       const res = await fetch("/api/exam/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token: payload.token, answers: answersRef.current, violations: violationsRef.current, reason }),
+        body: JSON.stringify({ token: payload.token, answers: answersRef.current, violations: violationsRef.current, reason, log: logRef.current.slice(-1500) }),
       });
       if (!res.ok) throw new Error(await res.text());
       try { localStorage.removeItem(storeKey); } catch { /* ignore */ }
@@ -135,7 +150,7 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
       setSubmitting(false);
       setError("Жауаптарды жіберу мүмкін болмады. Интернетті тексеріп, қайта басыңыз — жауаптарыңыз сақталған.");
     }
-  }, [flush, log, payload.attemptId, payload.token, router, storeKey]);
+  }, [log, payload.attemptId, payload.token, router, storeKey]);
 
   useEffect(() => {
     if (started && left <= 0) void submit("timeout");

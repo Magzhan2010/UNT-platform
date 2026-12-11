@@ -3,7 +3,7 @@ import { BarChart3, Lightbulb, TrendingDown, TrendingUp } from "lucide-react";
 import { BarList, FadeIn, LineChart } from "@/components/charts";
 import { EmptyState, PageHeader } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
-import { getResults, getStudent } from "@/lib/db";
+import { getDirection, getResultsOf } from "@/lib/db";
 import { fmtDate, studentStats, TYPE_LABELS } from "@/lib/stats";
 
 export const metadata: Metadata = { title: "Аналитика" };
@@ -11,8 +11,8 @@ export const dynamic = "force-dynamic";
 
 export default async function Analytics() {
   const s = await requireSession();
-  const [results, student] = await Promise.all([getResults(true), getStudent(s.sid)]);
-  const st = studentStats(results.filter((r) => r.studentId === s.sid));
+  const [results, direction] = await Promise.all([getResultsOf(s.sid), getDirection(s.sid)]);
+  const st = studentStats(results);
 
   if (st.total === 0) {
     return (
@@ -28,7 +28,7 @@ export default async function Analytics() {
   const weakSubject = st.subjects.at(-1);
   const strongSubject = st.subjects[0];
   const entPoints = st.ent.map((r) => ({ label: fmtDate(r.submittedAt), value: r.score, hint: `${r.maxScore} балдан` }));
-  const target = student?.targetScore ?? null;
+  const target = direction?.targetScore ?? null;
 
   return (
     <>
