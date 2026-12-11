@@ -15,7 +15,8 @@ type Tab = (typeof STATIC_TABS)[number] | (typeof LIVE_TABS)[number];
 const TTL = Number(process.env.SHEETS_CACHE_SECONDS ?? 60) * 1000;
 const cache = new Map<string, { at: number; rows: string[][] }>();
 
-const LOCAL_DIR = path.join(process.cwd(), ".data");
+// Vercel's filesystem is read-only except /tmp (ephemeral — connect Google Sheets for real use)
+const LOCAL_DIR = process.env.VERCEL ? "/tmp/dls-data" : path.join(process.cwd(), ".data");
 const SEED_DIR = path.join(process.cwd(), "data", "seed");
 
 async function readLocal(tab: Tab): Promise<string[][]> {
