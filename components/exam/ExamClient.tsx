@@ -11,6 +11,7 @@ import { isAnswered } from "@/lib/scoring";
 import type { AnswerValue, Answers } from "@/lib/types";
 import { PeriodicTable } from "./PeriodicTable";
 import { SolubilityTable } from "./SolubilityTable";
+import { FloatingPanel } from "./FloatingPanel";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
 const LETTERS = ["A", "B", "C", "D", "E", "F"];
@@ -264,7 +265,7 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
   useEffect(() => {
     if (!started) return;
     const onKey = (e: KeyboardEvent) => {
-      if (tool || confirm || warning) return;
+      if (confirm || warning) return;
       if (e.key === "ArrowRight") next();
       if (e.key === "ArrowLeft") prev();
     };
@@ -326,8 +327,9 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
       <div className="relative flex min-h-0 flex-1">
         <div aria-hidden className="watermark pointer-events-none absolute inset-0 z-10" style={{ "--wm": watermark } as React.CSSProperties} />
         {/* main */}
-        <main className="min-w-0 flex-1 overflow-y-auto">
-          <div className={`mx-auto grid gap-5 p-4 sm:p-6 ${ctx ? "max-w-6xl xl:grid-cols-2" : "max-w-3xl"}`}>
+        <main className="flex min-w-0 flex-1 flex-col overflow-y-auto">
+          <div className="flex flex-1 flex-col justify-center">
+          <div className={`mx-auto grid w-full gap-5 p-4 sm:p-6 lg:py-10 ${ctx ? "max-w-6xl xl:grid-cols-2" : "max-w-4xl"}`}>
             {ctx && (
               <section className="card h-fit p-5 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-180px)] xl:overflow-y-auto">
                 <p className="eyebrow flex items-center gap-1.5"><BookOpen className="size-3.5" /> Мәтін</p>
@@ -338,13 +340,16 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
             <AnimatePresence mode="wait" custom={dir} initial={false}>
               <motion.section key={question.id} custom={dir}
                 initial={{ opacity: 0, x: dir * 24 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: dir * -24 }}
-                transition={{ duration: 0.22, ease: EASE }} className="card p-5 sm:p-7">
+                transition={{ duration: 0.22, ease: EASE }} className="card relative overflow-hidden p-5 sm:p-8">
+                <div className="absolute inset-x-0 top-0 h-1 bg-brand-50" aria-hidden>
+                  <div className="h-full bg-brand transition-[width] duration-300" style={{ width: `${((pos.q + 1) / section.questions.length) * 100}%` }} />
+                </div>
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-sm font-semibold text-brand-700">{section.subjectName} · {question.num}-сұрақ <span className="font-normal text-ink-faint">/ {section.questions.length}</span></p>
                   <div className="flex items-center gap-2">
                     <span className="chip bg-canvas text-ink-soft">{question.points} балл</span>
                     {section.tools.length > 0 && (
-                      <button onClick={() => setTool(section.tools[0])} className="btn-outline h-8 px-2.5 text-xs"><FlaskConical className="size-3.5" /> Кестелер</button>
+                      <button onClick={() => setTool((t) => (t ? null : section.tools[0]))} aria-pressed={Boolean(tool)} className={`btn-outline h-8 px-2.5 text-xs ${tool ? "border-brand bg-brand-50 text-brand-700" : ""}`}><FlaskConical className="size-3.5" /> Кестелер</button>
                     )}
                     <button onClick={() => setFlagged((f) => { const n = new Set(f); if (n.has(question.id)) n.delete(question.id); else n.add(question.id); return n; })}
                       className={`grid size-8 place-items-center rounded-lg border transition ${flagged.has(question.id) ? "border-amber-300 bg-amber-50 text-amber-600" : "border-line text-ink-faint hover:text-ink"}`}
@@ -364,9 +369,11 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
               </motion.section>
             </AnimatePresence>
           </div>
+          </div>
           <div className="sticky bottom-0 z-10 border-t border-line bg-white/90 backdrop-blur">
-            <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3">
+            <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
               <button onClick={prev} disabled={pos.s === 0 && pos.q === 0} className="btn-outline"><ChevronLeft className="size-4" /> Алдыңғы</button>
+              <span className="hidden text-xs text-ink-faint md:block">{section.subjectName}: {pos.q + 1} / {section.questions.length} · ← → пернелерімен ауысуға болады</span>
               <button onClick={() => setNavOpen(true)} className="btn-ghost lg:hidden"><Grid3x3 className="size-4" /> {answeredTotal}/{total}</button>
               {isLast ? (
                 <button onClick={() => setConfirm(true)} className="btn-primary">Тестті аяқтау <Send className="size-4" /></button>
@@ -481,24 +488,22 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
         </Overlay>
       )}
 
-      {/* tools: periodic / solubility */}
+      {/* tools: periodic / solubility — floating, draggable, resizable; the question stays visible */}
       <AnimatePresence>
-        {tool && (
-          <motion.div className="fixed inset-0 z-40 flex items-end justify-center bg-navy-900/30 p-0 sm:items-center sm:p-6" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-            onClick={() => setTool(null)}>
-            <motion.div onClick={(e) => e.stopPropagation()} initial={{ y: 40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 40, opacity: 0 }} transition={{ duration: 0.28, ease: EASE }}
-              className="max-h-[92dvh] w-full max-w-6xl overflow-y-auto rounded-t-3xl bg-white p-5 shadow-lift sm:rounded-3xl sm:p-6" role="dialog" aria-modal="true" aria-label="Анықтамалық кестелер">
-              <div className="mb-4 flex items-center gap-2">
-                {section.tools.map((t) => (
-                  <button key={t} onClick={() => setTool(t)} className={`chip h-8 px-3.5 text-[13px] ${tool === t ? "bg-navy text-white" : "bg-canvas text-ink-soft hover:bg-brand-50"}`}>
-                    {t === "periodic" ? "Менделеев кестесі" : "Ерігіштік кестесі"}
-                  </button>
-                ))}
-                <button onClick={() => setTool(null)} className="ml-auto grid size-9 place-items-center rounded-xl hover:bg-canvas" aria-label="Жабу"><X className="size-4" /></button>
-              </div>
-              {tool === "periodic" ? <PeriodicTable /> : <SolubilityTable />}
-            </motion.div>
-          </motion.div>
+        {tool && section.tools.includes(tool) && (
+          <FloatingPanel
+            title="Анықтамалық кестелер"
+            onClose={() => setTool(null)}
+            header={section.tools.map((t) => (
+              <button key={t} onClick={() => setTool(t)} className={`chip h-8 shrink-0 px-3 text-[13px] ${tool === t ? "bg-navy text-white" : "bg-white text-ink-soft hover:bg-brand-50"}`}>
+                {t === "periodic" ? "Менделеев кестесі" : "Ерігіштік кестесі"}
+              </button>
+            ))}
+          >
+            {(width) => tool === "periodic"
+              ? <div style={{ zoom: Math.min(1, Math.max(0.45, width / 940)) }}><PeriodicTable /></div>
+              : <SolubilityTable />}
+          </FloatingPanel>
         )}
       </AnimatePresence>
     </div>
