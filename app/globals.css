@@ -1,0 +1,40 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+html, body { background: theme("colors.canvas"); color: theme("colors.ink.DEFAULT"); }
+body { -webkit-font-smoothing: antialiased; font-feature-settings: "cv11", "ss01"; }
+
+@layer components {
+  .card { @apply rounded-2xl border border-line bg-white shadow-card; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded-xl px-4 h-10 text-sm font-semibold transition-[background-color,box-shadow,transform,color] duration-150 ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-400 focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none active:scale-[.98]; }
+  .btn-primary { @apply btn bg-brand text-white hover:bg-brand-600 shadow-[0_6px_16px_-8px_rgba(47,98,217,.8)]; }
+  .btn-navy { @apply btn bg-navy text-white hover:bg-navy-700; }
+  .btn-ghost { @apply btn text-ink-soft hover:bg-brand-50 hover:text-brand-700; }
+  .btn-outline { @apply btn border border-line bg-white text-ink hover:border-brand-300 hover:text-brand-700; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+  .label { @apply text-[13px] font-medium text-ink-soft; }
+  .input { @apply h-11 w-full rounded-xl border border-line bg-white px-3.5 text-[15px] outline-none transition focus:border-brand-400 focus:ring-4 focus:ring-brand-100; }
+  .eyebrow { @apply text-xs font-semibold uppercase tracking-[.08em] text-brand-600; }
+}
+
+/* Exam: block selection & dragging (anti-copy) */
+.exam-locked, .exam-locked * { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.exam-locked img { -webkit-user-drag: none; pointer-events: none; }
+
+.watermark {
+  background-image: var(--wm);
+  background-repeat: repeat;
+  background-size: 360px 220px;
+}
+
+.rich table { @apply my-3 w-full border-collapse overflow-hidden rounded-lg text-sm; }
+.rich th { @apply border border-line bg-brand-50 px-3 py-1.5 text-left font-semibold text-navy; }
+.rich td { @apply border border-line px-3 py-1.5 tabular-nums; }
+
+@media print { body { display: none !important; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}
