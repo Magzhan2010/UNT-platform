@@ -1,4 +1,5 @@
 "use client";
+import { LangSwitch, useT } from "@/components/Lang";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle, BookOpen, ChevronLeft, ChevronRight, Clock, Flag, FlaskConical, Grid3x3, Loader2, Maximize, Send, ShieldAlert, X,
@@ -33,6 +34,7 @@ const VIOLATION_TEXT: Record<Violation, string> = {
 };
 
 export function ExamClient({ payload }: { payload: ExamPayload }) {
+  const tt = useT();
   const router = useRouter();
   const storeKey = `dls-exam-${payload.attemptId}`;
   const total = payload.sections.reduce((a, s) => a + s.questions.length, 0);
@@ -149,7 +151,7 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
     } catch {
       submittedRef.current = false;
       setSubmitting(false);
-      setError("Жауаптарды жіберу мүмкін болмады. Интернетті тексеріп, қайта басыңыз — жауаптарыңыз сақталған.");
+      setError(tt("Жауаптарды жіберу мүмкін болмады. Интернетті тексеріп, қайта басыңыз — жауаптарыңыз сақталған."));
     }
   }, [log, payload.attemptId, payload.token, router, storeKey]);
 
@@ -300,28 +302,28 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
       <header className="z-20 flex h-16 shrink-0 items-center gap-3 border-b border-line bg-white px-3 sm:px-5">
         <img src="/logo.png" alt="DLS" className="size-8" />
         <div className="hidden min-w-0 md:block">
-          <p className="truncate text-sm font-semibold text-navy">{payload.title}</p>
+          <p className="truncate text-sm font-semibold text-navy">{tt(payload.title)}</p>
           <p className="text-xs text-ink-faint">{payload.studentName} · {payload.className}</p>
         </div>
-        <nav className="mx-auto flex gap-1 overflow-x-auto" aria-label="Пәндер">
+        <nav className="mx-auto flex gap-1 overflow-x-auto" aria-label={tt("Пәндер")}>
           {payload.sections.map((s, i) => (
             <button key={s.subject} onClick={() => go({ s: i, q: 0 })}
               className={`relative flex h-9 shrink-0 items-center gap-2 rounded-xl px-3 text-sm font-medium transition-colors ${i === pos.s ? "text-white" : "text-ink-soft hover:bg-brand-50"}`}>
               {i === pos.s && <motion.span layoutId="sec-pill" className="absolute inset-0 rounded-xl bg-navy" transition={{ type: "spring", stiffness: 500, damping: 40 }} />}
-              <span className="relative">{s.subjectName}</span>
+              <span className="relative">{tt(s.subjectName)}</span>
               <span className={`relative rounded-md px-1.5 text-[11px] tabular-nums ${i === pos.s ? "bg-white/15" : "bg-brand-50 text-brand-700"}`}>{answeredCount[i]}/{s.questions.length}</span>
             </button>
           ))}
         </nav>
-        <div className={`flex h-9 items-center gap-1.5 rounded-xl px-3 font-mono text-sm font-semibold tabular-nums ${timeTone}`} aria-live="off" title="Қалған уақыт">
+        <div className={`flex h-9 items-center gap-1.5 rounded-xl px-3 font-mono text-sm font-semibold tabular-nums ${timeTone}`} aria-live="off" title={tt("Қалған уақыт")}>
           <Clock className="size-4" />{hh > 0 ? `${hh}:` : ""}{String(mm % 60).padStart(2, "0")}:{String(ss).padStart(2, "0")}
         </div>
         {violations > 0 && (
-          <span className="hidden h-9 items-center gap-1 rounded-xl bg-red-50 px-2.5 text-xs font-semibold text-red-700 sm:flex" title="Бұзушылықтар">
+          <span className="hidden h-9 items-center gap-1 rounded-xl bg-red-50 px-2.5 text-xs font-semibold text-red-700 sm:flex" title={tt("Бұзушылықтар")}>
             <ShieldAlert className="size-4" />{violations}/{payload.maxViolations}
           </span>
         )}
-        <button onClick={() => setConfirm(true)} className="btn-primary h-9 px-3.5"><Send className="size-4" /><span className="hidden sm:inline">Аяқтау</span></button>
+        <button onClick={() => setConfirm(true)} className="btn-primary h-9 px-3.5"><Send className="size-4" /><span className="hidden sm:inline">{tt("Аяқтау")}</span></button>
       </header>
 
       <div className="relative flex min-h-0 flex-1">
@@ -332,7 +334,7 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
           <div className={`mx-auto grid w-full gap-5 p-4 sm:p-6 lg:py-10 ${ctx ? "max-w-6xl xl:grid-cols-2" : "max-w-4xl"}`}>
             {ctx && (
               <section className="card h-fit p-5 xl:sticky xl:top-6 xl:max-h-[calc(100dvh-180px)] xl:overflow-y-auto">
-                <p className="eyebrow flex items-center gap-1.5"><BookOpen className="size-3.5" /> Мәтін</p>
+                <p className="eyebrow flex items-center gap-1.5"><BookOpen className="size-3.5" />{tt(" Мәтін")}</p>
                 <h3 className="mt-2 font-semibold text-navy">{ctx.title}</h3>
                 <RichText text={ctx.text} className="mt-3 space-y-3 text-[15px] leading-relaxed text-ink" />
               </section>
@@ -345,15 +347,15 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
                   <div className="h-full bg-brand transition-[width] duration-300" style={{ width: `${((pos.q + 1) / section.questions.length) * 100}%` }} />
                 </div>
                 <div className="flex items-center justify-between gap-3">
-                  <p className="text-sm font-semibold text-brand-700">{section.subjectName} · {question.num}-сұрақ <span className="font-normal text-ink-faint">/ {section.questions.length}</span></p>
+                  <p className="text-sm font-semibold text-brand-700">{tt(section.subjectName)} · {question.num}{tt("-сұрақ ")}<span className="font-normal text-ink-faint">/ {section.questions.length}</span></p>
                   <div className="flex items-center gap-2">
-                    <span className="chip bg-canvas text-ink-soft">{question.points} балл</span>
+                    <span className="chip bg-canvas text-ink-soft">{question.points}{tt(" балл")}</span>
                     {section.tools.length > 0 && (
-                      <button onClick={() => setTool((t) => (t ? null : section.tools[0]))} aria-pressed={Boolean(tool)} className={`btn-outline h-8 px-2.5 text-xs ${tool ? "border-brand bg-brand-50 text-brand-700" : ""}`}><FlaskConical className="size-3.5" /> Кестелер</button>
+                      <button onClick={() => setTool((t) => (t ? null : section.tools[0]))} aria-pressed={Boolean(tool)} className={`btn-outline h-8 px-2.5 text-xs ${tool ? "border-brand bg-brand-50 text-brand-700" : ""}`}><FlaskConical className="size-3.5" />{tt(" Кестелер")}</button>
                     )}
                     <button onClick={() => setFlagged((f) => { const n = new Set(f); if (n.has(question.id)) n.delete(question.id); else n.add(question.id); return n; })}
                       className={`grid size-8 place-items-center rounded-lg border transition ${flagged.has(question.id) ? "border-amber-300 bg-amber-50 text-amber-600" : "border-line text-ink-faint hover:text-ink"}`}
-                      aria-pressed={flagged.has(question.id)} title="Кейінірек қарау үшін белгілеу">
+                      aria-pressed={flagged.has(question.id)} title={tt("Кейінірек қарау үшін белгілеу")}>
                       <Flag className="size-4" />
                     </button>
                   </div>
@@ -362,7 +364,7 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
                   <RichText text={question.text} code={section.subject === "informatics"} className="mt-4 space-y-2 text-[17px] font-medium leading-relaxed text-ink" />
                 )}
                 {question.image && (
-                  <img src={question.image} alt={`${question.num}-сұрақ`} draggable={false}
+                  <img src={question.image} alt={tt("{num}-сұрақ", { num: question.num })} draggable={false}
                     className={`mt-4 rounded-xl border border-line bg-white ${question.text.trim() ? "max-h-80" : "w-full"}`} />
                 )}
                 <QuestionInput q={question} value={answers[question.id] ?? null} onChange={(v) => setAnswer(question, v)} />
@@ -372,14 +374,14 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
           </div>
           <div className="sticky bottom-0 z-10 border-t border-line bg-white/90 backdrop-blur">
             <div className="mx-auto flex max-w-4xl items-center justify-between gap-3 px-4 py-3">
-              <button onClick={prev} disabled={pos.s === 0 && pos.q === 0} className="btn-outline"><ChevronLeft className="size-4" /> Алдыңғы</button>
-              <span className="hidden text-xs text-ink-faint md:block">{section.subjectName}: {pos.q + 1} / {section.questions.length} · ← → пернелерімен ауысуға болады</span>
+              <button onClick={prev} disabled={pos.s === 0 && pos.q === 0} className="btn-outline"><ChevronLeft className="size-4" />{tt(" Алдыңғы")}</button>
+              <span className="hidden text-xs text-ink-faint md:block">{tt(section.subjectName)}: {pos.q + 1} / {section.questions.length}{tt(" · ← → пернелерімен ауысуға болады")}</span>
               <button onClick={() => setNavOpen(true)} className="btn-ghost lg:hidden"><Grid3x3 className="size-4" /> {answeredTotal}/{total}</button>
               {isLast ? (
-                <button onClick={() => setConfirm(true)} className="btn-primary">Тестті аяқтау <Send className="size-4" /></button>
+                <button onClick={() => setConfirm(true)} className="btn-primary">{tt("Тестті аяқтау ")}<Send className="size-4" /></button>
               ) : (
                 <button onClick={next} className="btn-primary">
-                  {pos.q === section.questions.length - 1 ? "Келесі пән" : "Келесі"} <ChevronRight className="size-4" />
+                  {pos.q === section.questions.length - 1 ? tt("Келесі пән") : tt("Келесі")} <ChevronRight className="size-4" />
                 </button>
               )}
             </div>
@@ -390,15 +392,15 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
         <aside className={`${navOpen ? "fixed inset-0 z-30 bg-navy-900/30 lg:static lg:bg-transparent" : "hidden"} lg:block`} onClick={() => setNavOpen(false)}>
           <div onClick={(e) => e.stopPropagation()} className="absolute inset-y-0 right-0 w-[300px] overflow-y-auto border-l border-line bg-white p-5 lg:static lg:h-full">
             <div className="flex items-center justify-between">
-              <p className="text-sm font-semibold text-navy">Сұрақтар</p>
-              <p className="text-xs tabular-nums text-ink-faint">{answeredTotal} / {total} жауап</p>
+              <p className="text-sm font-semibold text-navy">{tt("Сұрақтар")}</p>
+              <p className="text-xs tabular-nums text-ink-faint">{answeredTotal} / {total}{tt(" жауап")}</p>
             </div>
             <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-brand-50">
               <motion.div className="h-full rounded-full bg-brand" animate={{ width: `${(answeredTotal / total) * 100}%` }} transition={{ duration: 0.4, ease: EASE }} />
             </div>
             {payload.sections.map((s, si) => (
               <div key={s.subject} className="mt-5">
-                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">{s.subjectName}</p>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-ink-faint">{tt(s.subjectName)}</p>
                 <div className="grid grid-cols-6 gap-1.5">
                   {s.questions.map((q, qi) => {
                     const cur = si === pos.s && qi === pos.q;
@@ -415,12 +417,12 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
               </div>
             ))}
             <div className="mt-6 space-y-1.5 border-t border-line pt-4 text-xs text-ink-soft">
-              <p className="flex items-center gap-2"><span className="size-3 rounded bg-brand" /> Жауап берілген</p>
-              <p className="flex items-center gap-2"><span className="size-3 rounded bg-canvas ring-1 ring-line" /> Жауап жоқ</p>
-              <p className="flex items-center gap-2"><span className="size-3 rounded-full bg-amber-500" /> Белгіленген</p>
+              <p className="flex items-center gap-2"><span className="size-3 rounded bg-brand" />{tt(" Жауап берілген")}</p>
+              <p className="flex items-center gap-2"><span className="size-3 rounded bg-canvas ring-1 ring-line" />{tt(" Жауап жоқ")}</p>
+              <p className="flex items-center gap-2"><span className="size-3 rounded-full bg-amber-500" />{tt(" Белгіленген")}</p>
             </div>
             <p className="mt-6 rounded-xl bg-canvas p-3 text-[11px] leading-relaxed text-ink-faint">
-              Әр жауап сақталып, мұғалімге жіберіледі. Беттен шығу, басқа терезеге ауысу және толық экраннан шығу тіркеледі.
+              {tt("Әр жауап сақталып, мұғалімге жіберіледі. Беттен шығу, басқа терезеге ауысу және толық экраннан шығу тіркеледі.")}
             </p>
           </div>
         </aside>
@@ -431,9 +433,9 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
         {fullscreenSupported && !isFull && !submitting && (
           <Overlay>
             <ShieldAlert className="mx-auto size-10 text-red-600" />
-            <h2 className="mt-4 text-xl font-bold text-navy">Толық экран режиміне оралыңыз</h2>
-            <p className="mt-2 text-sm text-ink-soft">Тест тек толық экранда жалғасады. Бұзушылықтар: <b>{violations}/{payload.maxViolations}</b>.</p>
-            <button onClick={enterFullscreen} className="btn-primary mt-6 w-full"><Maximize className="size-4" /> Толық экранға қайту</button>
+            <h2 className="mt-4 text-xl font-bold text-navy">{tt("Толық экран режиміне оралыңыз")}</h2>
+            <p className="mt-2 text-sm text-ink-soft">{tt("Тест тек толық экранда жалғасады. Бұзушылықтар: ")}<b>{violations}/{payload.maxViolations}</b>.</p>
+            <button onClick={enterFullscreen} className="btn-primary mt-6 w-full"><Maximize className="size-4" />{tt(" Толық экранға қайту")}</button>
           </Overlay>
         )}
       </AnimatePresence>
@@ -443,10 +445,10 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
         {warning && isFull && (
           <Overlay>
             <AlertTriangle className="mx-auto size-10 text-amber-500" />
-            <h2 className="mt-4 text-xl font-bold text-navy">Ескерту {violations}/{payload.maxViolations}</h2>
-            <p className="mt-2 text-sm text-ink-soft">{VIOLATION_TEXT[warning]}. Бұл әрекет мұғалімге тіркелді.</p>
-            <p className="mt-1 text-sm font-medium text-red-700">Тағы {payload.maxViolations - violations} бұзушылық болса, тест автоматты түрде аяқталады.</p>
-            <button onClick={() => setWarning(null)} className="btn-navy mt-6 w-full">Түсіндім, жалғастыру</button>
+            <h2 className="mt-4 text-xl font-bold text-navy">{tt("Ескерту ")}{violations}/{payload.maxViolations}</h2>
+            <p className="mt-2 text-sm text-ink-soft">{VIOLATION_TEXT[warning]}{tt(". Бұл әрекет мұғалімге тіркелді.")}</p>
+            <p className="mt-1 text-sm font-medium text-red-700">{tt("Тағы ")}{payload.maxViolations - violations}{tt(" бұзушылық болса, тест автоматты түрде аяқталады.")}</p>
+            <button onClick={() => setWarning(null)} className="btn-navy mt-6 w-full">{tt("Түсіндім, жалғастыру")}</button>
           </Overlay>
         )}
       </AnimatePresence>
@@ -455,24 +457,24 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
       <AnimatePresence>
         {confirm && (
           <Overlay onClose={() => !submitting && setConfirm(false)}>
-            <h2 className="text-xl font-bold text-navy">Тестті аяқтайсыз ба?</h2>
-            <p className="mt-1 text-sm text-ink-soft">Аяқтағаннан кейін жауаптарды өзгерту мүмкін емес.</p>
+            <h2 className="text-xl font-bold text-navy">{tt("Тестті аяқтайсыз ба?")}</h2>
+            <p className="mt-1 text-sm text-ink-soft">{tt("Аяқтағаннан кейін жауаптарды өзгерту мүмкін емес.")}</p>
             <ul className="mt-5 space-y-2 text-left">
               {payload.sections.map((s, i) => {
                 const miss = s.questions.length - answeredCount[i];
                 return (
                   <li key={s.subject} className="flex items-center justify-between rounded-xl bg-canvas px-3.5 py-2.5 text-sm">
-                    <span className="font-medium">{s.subjectName}</span>
-                    <span className={miss ? "text-amber-700" : "text-emerald-700"}>{miss ? `${miss} сұрақ жауапсыз` : "Барлығы жауап берілді"}</span>
+                    <span className="font-medium">{tt(s.subjectName)}</span>
+                    <span className={miss ? "text-amber-700" : "text-emerald-700"}>{miss ? tt("{miss} сұрақ жауапсыз", { miss }) : tt("Барлығы жауап берілді")}</span>
                   </li>
                 );
               })}
             </ul>
             {error && <p role="alert" className="mt-4 rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700">{error}</p>}
             <div className="mt-6 grid grid-cols-2 gap-3">
-              <button onClick={() => setConfirm(false)} disabled={submitting} className="btn-outline">Тестке оралу</button>
+              <button onClick={() => setConfirm(false)} disabled={submitting} className="btn-outline">{tt("Тестке оралу")}</button>
               <button onClick={() => void submit("manual")} disabled={submitting} className="btn-primary">
-                {submitting ? <Loader2 className="size-4 animate-spin" /> : <>Аяқтау <Send className="size-4" /></>}
+                {submitting ? <Loader2 className="size-4 animate-spin" /> : <>{tt("Аяқтау ")}<Send className="size-4" /></>}
               </button>
             </div>
           </Overlay>
@@ -483,8 +485,8 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
       {submitting && !confirm && (
         <Overlay>
           <Loader2 className="mx-auto size-8 animate-spin text-brand" />
-          <p className="mt-4 font-semibold text-navy">Жауаптар жіберілуде…</p>
-          {error && <><p role="alert" className="mt-3 text-sm text-red-700">{error}</p><button className="btn-primary mt-4" onClick={() => void submit("manual")}>Қайта жіберу</button></>}
+          <p className="mt-4 font-semibold text-navy">{tt("Жауаптар жіберілуде…")}</p>
+          {error && <><p role="alert" className="mt-3 text-sm text-red-700">{error}</p><button className="btn-primary mt-4" onClick={() => void submit("manual")}>{tt("Қайта жіберу")}</button></>}
         </Overlay>
       )}
 
@@ -492,11 +494,11 @@ export function ExamClient({ payload }: { payload: ExamPayload }) {
       <AnimatePresence>
         {tool && section.tools.includes(tool) && (
           <FloatingPanel
-            title="Анықтамалық кестелер"
+            title={tt("Анықтамалық кестелер")}
             onClose={() => setTool(null)}
             header={section.tools.map((t) => (
               <button key={t} onClick={() => setTool(t)} className={`chip h-8 shrink-0 px-3 text-[13px] ${tool === t ? "bg-navy text-white" : "bg-white text-ink-soft hover:bg-brand-50"}`}>
-                {t === "periodic" ? "Менделеев кестесі" : "Ерігіштік кестесі"}
+                {t === "periodic" ? tt("Менделеев кестесі") : tt("Ерігіштік кестесі")}
               </button>
             ))}
           >
@@ -522,6 +524,7 @@ function Overlay({ children, onClose }: { children: React.ReactNode; onClose?: (
 }
 
 function QuestionInput({ q, value, onChange }: { q: ClientQuestion; value: AnswerValue | null; onChange: (v: AnswerValue | null) => void }) {
+  const tt = useT();
   // Picture question: options are printed in the image, we only show answer buttons
   const pictureOnly = Boolean(q.image) && q.options.every(([, t]) => t.trim().length <= 2);
   if (pictureOnly) return <PictureInput q={q} value={value} onChange={onChange} />;
@@ -565,7 +568,7 @@ function QuestionInput({ q, value, onChange }: { q: ClientQuestion; value: Answe
   const chosen = multi ? (Array.isArray(value) ? value : []) : typeof value === "string" ? [value] : [];
   return (
     <div className="mt-6">
-      {multi && <p className="mb-3 text-xs font-medium text-brand-700">Бір немесе бірнеше дұрыс жауапты таңдаңыз</p>}
+      {multi && <p className="mb-3 text-xs font-medium text-brand-700">{tt("Бір немесе бірнеше дұрыс жауапты таңдаңыз")}</p>}
       <div className="space-y-2.5" role={multi ? "group" : "radiogroup"}>
         {q.options.map(([orig, text], i) => {
           const on = chosen.includes(orig);
@@ -587,20 +590,21 @@ function QuestionInput({ q, value, onChange }: { q: ClientQuestion; value: Answe
 }
 
 function PictureInput({ q, value, onChange }: { q: ClientQuestion; value: AnswerValue | null; onChange: (v: AnswerValue | null) => void }) {
+  const tt = useT();
   const btn = (on: boolean) =>
     `grid h-12 min-w-12 place-items-center rounded-xl border px-4 text-base font-bold transition ${on ? "border-brand bg-brand text-white shadow-[0_6px_16px_-8px_rgba(47,98,217,.8)]" : "border-line bg-white text-ink-soft hover:border-brand-300 hover:text-brand-700"}`;
   if (q.type === "match") {
     const v = (value && typeof value === "object" && !Array.isArray(value) ? value : {}) as Record<string, string>;
     return (
       <div className="mt-6 space-y-3">
-        <p className="text-xs font-medium text-brand-700">Әр жолға суреттегі сәйкес жауапты таңдаңыз</p>
+        <p className="text-xs font-medium text-brand-700">{tt("Әр жолға суреттегі сәйкес жауапты таңдаңыз")}</p>
         {q.items.map((item, idx) => {
           const key = String(idx + 1);
           return (
             <div key={key} className="flex flex-wrap items-center gap-3 rounded-2xl border border-line p-3">
               <span className="grid size-10 place-items-center rounded-xl bg-navy text-sm font-bold text-white">{item}</span>
               <span className="text-ink-faint">→</span>
-              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={`${item} үшін жауап`}>
+              <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={tt("{item} үшін жауап", { item })}>
                 {q.options.map(([orig, label]) => {
                   const on = v[key] === orig;
                   return (
@@ -619,7 +623,7 @@ function PictureInput({ q, value, onChange }: { q: ClientQuestion; value: Answer
   const chosen = multi ? (Array.isArray(value) ? value : []) : typeof value === "string" ? [value] : [];
   return (
     <div className="mt-6">
-      <p className="mb-3 text-xs font-medium text-brand-700">{multi ? "Бір немесе бірнеше дұрыс жауапты таңдаңыз" : "Дұрыс жауапты таңдаңыз"}</p>
+      <p className="mb-3 text-xs font-medium text-brand-700">{multi ? tt("Бір немесе бірнеше дұрыс жауапты таңдаңыз") : tt("Дұрыс жауапты таңдаңыз")}</p>
       <div className="flex flex-wrap gap-2.5" role={multi ? "group" : "radiogroup"}>
         {q.options.map(([orig, label]) => {
           const on = chosen.includes(orig);
@@ -637,31 +641,32 @@ function PictureInput({ q, value, onChange }: { q: ClientQuestion; value: Answer
 }
 
 function StartScreen({ payload, total, resume, onStart, fullscreenSupported }: { payload: ExamPayload; total: number; resume: boolean; onStart: () => void; fullscreenSupported: boolean }) {
+  const tt = useT();
   const mins = Math.round((new Date(payload.deadline).getTime() - new Date(payload.serverNow).getTime()) / 60000);
   return (
     <div className="grid min-h-dvh place-items-center bg-canvas p-4">
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: EASE }} className="card w-full max-w-xl p-7 sm:p-9">
-        <img src="/logo.png" alt="" className="size-10" />
-        <p className="eyebrow mt-6">{resume ? "Тестті жалғастыру" : "Тест басталуға дайын"}</p>
-        <h1 className="mt-2 text-2xl font-bold tracking-tight text-navy">{payload.title}</h1>
+        <div className="flex items-center justify-between"><img src="/logo.png" alt="" className="size-10" /><LangSwitch /></div>
+        <p className="eyebrow mt-6">{resume ? tt("Тестті жалғастыру") : tt("Тест басталуға дайын")}</p>
+        <h1 className="mt-2 text-2xl font-bold tracking-tight text-navy">{tt(payload.title)}</h1>
         <div className="mt-5 grid grid-cols-3 gap-3 text-center">
-          <div className="rounded-2xl bg-canvas p-3"><p className="text-xl font-bold tabular-nums text-navy">{total}</p><p className="text-xs text-ink-faint">сұрақ</p></div>
-          <div className="rounded-2xl bg-canvas p-3"><p className="text-xl font-bold tabular-nums text-navy">{mins}</p><p className="text-xs text-ink-faint">минут қалды</p></div>
-          <div className="rounded-2xl bg-canvas p-3"><p className="text-xl font-bold tabular-nums text-navy">{payload.sections.length}</p><p className="text-xs text-ink-faint">пән</p></div>
+          <div className="rounded-2xl bg-canvas p-3"><p className="text-xl font-bold tabular-nums text-navy">{total}</p><p className="text-xs text-ink-faint">{tt("сұрақ")}</p></div>
+          <div className="rounded-2xl bg-canvas p-3"><p className="text-xl font-bold tabular-nums text-navy">{mins}</p><p className="text-xs text-ink-faint">{tt("минут қалды")}</p></div>
+          <div className="rounded-2xl bg-canvas p-3"><p className="text-xl font-bold tabular-nums text-navy">{payload.sections.length}</p><p className="text-xs text-ink-faint">{tt("пән")}</p></div>
         </div>
         <ul className="mt-6 space-y-2.5 text-sm text-ink-soft">
           {[
-            fullscreenSupported ? "Тест толық экран режимінде өтеді." : "Тест бетінен шықпаңыз — әр шығу тіркеледі.",
-            `Басқа бетке/терезеге ауысу, көшіру, скриншот — бұзушылық. ${payload.maxViolations} бұзушылықтан кейін тест автоматты түрде аяқталады.`,
-            "Әр жауап автоматты түрде сақталады. Интернет үзілсе — жауаптар жоғалмайды.",
-            "Уақыт серверде есептеледі: беттің жабылуы таймерді тоқтатпайды.",
-            "Пәндер арасында еркін ауыса аласыз. Химияда Менделеев пен ерігіштік кестелері бар.",
+            fullscreenSupported ? tt("Тест толық экран режимінде өтеді.") : tt("Тест бетінен шықпаңыз — әр шығу тіркеледі."),
+            tt("Басқа бетке/терезеге ауысу, көшіру, скриншот — бұзушылық. {maxViolation} бұзушылықтан кейін тест автоматты түрде аяқталады.", { maxViolation: payload.maxViolations }),
+            tt("Әр жауап автоматты түрде сақталады. Интернет үзілсе — жауаптар жоғалмайды."),
+            tt("Уақыт серверде есептеледі: беттің жабылуы таймерді тоқтатпайды."),
+            tt("Пәндер арасында еркін ауыса аласыз. Химияда Менделеев пен ерігіштік кестелері бар."),
           ].map((t) => (
             <li key={t} className="flex gap-2.5"><span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-brand" />{t}</li>
           ))}
         </ul>
         <button onClick={onStart} className="btn-primary mt-8 h-12 w-full text-[15px]">
-          <Maximize className="size-4" /> {resume ? "Жалғастыру" : "Тестті бастау"}
+          <Maximize className="size-4" /> {resume ? tt("Жалғастыру") : tt("Тестті бастау")}
         </button>
       </motion.div>
     </div>

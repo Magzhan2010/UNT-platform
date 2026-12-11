@@ -1,3 +1,4 @@
+import { LOCALE, type Lang } from "./i18n";
 import { subjectName } from "./subjects";
 import type { ResultRow } from "./types";
 
@@ -8,17 +9,18 @@ export const TYPE_LABELS: Record<string, string> = {
   match: "Сәйкестендіру (36–40)",
 };
 
-export function fmtDate(d: Date, withTime = false): string {
-  return d.toLocaleString("kk-KZ", {
+export function fmtDate(d: Date, withTime = false, lang: Lang = "kk"): string {
+  return d.toLocaleString(LOCALE[lang], {
     timeZone: "Asia/Qyzylorda", day: "numeric", month: "short",
     ...(withTime ? { hour: "2-digit", minute: "2-digit" } : {}),
   });
 }
 
-export function fmtDuration(sec: number): string {
+export function fmtDuration(sec: number, lang: Lang = "kk"): string {
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);
-  return h ? `${h} сағ ${m} мин` : `${m} мин`;
+  const [hh, mm] = lang === "ru" ? ["ч", "мин"] : ["сағ", "мин"];
+  return h ? `${h} ${hh} ${m} ${mm}` : `${m} ${mm}`;
 }
 
 export function studentStats(results: ResultRow[]) {

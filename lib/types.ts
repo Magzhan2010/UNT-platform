@@ -13,6 +13,7 @@ export interface Question {
   items: string[]; // match: left side
   answer: string; // single: "B" | multi: "A,C" | match: "1-B,2-D"
   image: string;
+  lang: "kk" | "ru";
 }
 
 export interface Context {
@@ -44,6 +45,8 @@ export interface Test {
   classes: string[];
   openFrom: Date | null;
   closeAt: Date | null;
+  /** language of the questions: kk (default) or ru */
+  lang: "kk" | "ru";
 }
 
 export interface Student {

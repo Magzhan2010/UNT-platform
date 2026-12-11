@@ -14,13 +14,13 @@ export function isImageOnly(q: Question): boolean {
   return Boolean(q.image) && Object.values(q.options).every((t) => t.trim().length <= 2);
 }
 
-export function sectionQuestions(all: Question[], subject: string, variant: number): Question[] {
-  return all.filter((q) => q.subject === subject && q.variant === variant).sort((a, b) => a.num - b.num);
+export function sectionQuestions(all: Question[], subject: string, variant: number, lang: "kk" | "ru" = "kk"): Question[] {
+  return all.filter((q) => q.subject === subject && q.variant === variant && q.lang === lang).sort((a, b) => a.num - b.num);
 }
 
 export type Availability =
   | { ok: true; resume?: Attempt; attemptsUsed: number }
-  | { ok: false; reason: string; attemptsUsed: number };
+  | { ok: false; reason: string; reasonVars?: Record<string, string>; attemptsUsed: number };
 
 export async function availability(
   test: Test, s: Session, pre?: { results: ResultRow[]; attempts: Attempt[] },
@@ -35,7 +35,7 @@ export async function availability(
   );
   if (open) return { ok: true, resume: open, attemptsUsed: used };
   if (!test.active) return { ok: false, reason: "Тест әзірге жабық", attemptsUsed: used };
-  if (test.openFrom && test.openFrom.getTime() > now) return { ok: false, reason: `Тест ${fmt(test.openFrom)} ашылады`, attemptsUsed: used };
+  if (test.openFrom && test.openFrom.getTime() > now) return { ok: false, reason: "Тест {date} ашылады", reasonVars: { date: fmt(test.openFrom) }, attemptsUsed: used };
   if (test.closeAt && test.closeAt.getTime() < now) return { ok: false, reason: "Тест мерзімі аяқталды", attemptsUsed: used };
   if (test.classes.length && !test.classes.includes(s.cls) && s.role !== "teacher") return { ok: false, reason: "Бұл тест сіздің сыныпқа арналмаған", attemptsUsed: used };
   if (used >= test.attemptsAllowed) return { ok: false, reason: "Әрекеттер саны таусылды", attemptsUsed: used };
@@ -50,7 +50,7 @@ export async function buildPayload(test: Test, attempt: Attempt, s: Session): Pr
   const [all, contexts, student] = await Promise.all([getQuestions(), getContexts(), getStudent(s.sid)]);
   const rand = mulberry32(attempt.seed);
   const sections: ClientSection[] = test.sections.map((sec) => {
-    const qs = sectionQuestions(all, sec.subject, sec.variant);
+    const qs = sectionQuestions(all, sec.subject, sec.variant, test.lang);
     const ctxIds = new Set(qs.map((q) => q.contextId).filter(Boolean));
     return {
       subject: sec.subject,
@@ -108,7 +108,7 @@ export async function grade(test: Test, answers: Answers) {
   const sections: SectionScore[] = [];
   const detail: ResultRow["answers"] = {};
   for (const sec of test.sections) {
-    const qs = sectionQuestions(all, sec.subject, sec.variant);
+    const qs = sectionQuestions(all, sec.subject, sec.variant, test.lang);
     const ss: SectionScore = { subject: sec.subject, variant: sec.variant, score: 0, max: 0, byType: {} };
     for (const q of qs) {
       const given = answers[q.id] ?? null;

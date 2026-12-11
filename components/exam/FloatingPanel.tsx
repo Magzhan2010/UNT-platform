@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/components/Lang";
 import { motion } from "framer-motion";
 import { GripHorizontal, Minus, Plus, X } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -36,6 +37,7 @@ export function FloatingPanel({ title, header, onClose, children }: {
   onClose: () => void;
   children: (width: number) => React.ReactNode;
 }) {
+  const tt = useT();
   const [box, setBox] = useState<Box | null>(null);
   const [min, setMin] = useState(false);
   const drag = useRef<{ mode: "move" | "resize"; sx: number; sy: number; start: Box } | null>(null);
@@ -82,17 +84,17 @@ export function FloatingPanel({ title, header, onClose, children }: {
         className="flex h-12 shrink-0 cursor-grab touch-none select-none items-center gap-2 border-b border-line bg-canvas px-3 active:cursor-grabbing">
         <GripHorizontal className="size-4 shrink-0 text-ink-faint" />
         <div className="flex min-w-0 flex-1 items-center gap-1.5 overflow-x-auto">{header ?? <span className="text-sm font-semibold text-navy">{title}</span>}</div>
-        <button onClick={() => setMin((m) => !m)} className="grid size-8 place-items-center rounded-lg text-ink-soft hover:bg-white" aria-label={min ? "Ашу" : "Кішірейту"} title={min ? "Ашу" : "Кішірейту"}>
+        <button onClick={() => setMin((m) => !m)} className="grid size-8 place-items-center rounded-lg text-ink-soft hover:bg-white" aria-label={min ? tt("Ашу") : tt("Кішірейту")} title={min ? tt("Ашу") : tt("Кішірейту")}>
           {min ? <Plus className="size-4" /> : <Minus className="size-4" />}
         </button>
-        <button onClick={onClose} className="grid size-8 place-items-center rounded-lg text-ink-soft hover:bg-white" aria-label="Жабу" title="Жабу"><X className="size-4" /></button>
+        <button onClick={onClose} className="grid size-8 place-items-center rounded-lg text-ink-soft hover:bg-white" aria-label={tt("Жабу")} title={tt("Жабу")}><X className="size-4" /></button>
       </div>
       {!min && (
         <>
           <div className="min-h-0 flex-1 overflow-auto p-3">{children(box.w - 24)}</div>
           <div onPointerDown={down("resize")} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
             className="absolute bottom-0 right-0 size-5 cursor-nwse-resize touch-none"
-            aria-hidden title="Өлшемін өзгерту">
+            aria-hidden title={tt("Өлшемін өзгерту")}>
             <svg viewBox="0 0 20 20" className="size-5 text-ink-faint"><path d="M19 9L9 19M19 14l-5 5" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" /></svg>
           </div>
         </>

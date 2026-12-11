@@ -76,6 +76,7 @@ export async function getQuestions(): Promise<Question[]> {
     items: [r.item_1, r.item_2].filter((x) => x && x.trim()),
     answer: (r.answer || "").replace(/\s+/g, "").toUpperCase(),
     image: r.image_url,
+    lang: r.lang === "ru" ? "ru" : "kk",
   }));
 }
 
@@ -108,6 +109,7 @@ export async function getTests(): Promise<Test[]> {
     classes: r.classes ? r.classes.split(",").map((c) => c.trim()).filter(Boolean) : [],
     openFrom: date(r.open_from),
     closeAt: date(r.close_at),
+    lang: r.lang === "ru" ? "ru" : "kk",
   }));
 }
 

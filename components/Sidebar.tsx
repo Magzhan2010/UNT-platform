@@ -1,9 +1,11 @@
 "use client";
+import { useT } from "@/components/Lang";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
 import { BarChart3, ClipboardList, KeyRound, LayoutDashboard, LogOut, Menu, User, Users, X } from "lucide-react";
 import { useState } from "react";
+import { LangSwitch } from "./Lang";
 import { Logo } from "./Logo";
 
 const STUDENT_NAV = [
@@ -20,6 +22,7 @@ const TEACHER_NAV = [
 ];
 
 export function Sidebar({ name, cls, role }: { name: string; cls: string; role: "student" | "teacher" }) {
+  const tt = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
   const nav = role === "teacher" ? TEACHER_NAV : STUDENT_NAV;
@@ -28,7 +31,7 @@ export function Sidebar({ name, cls, role }: { name: string; cls: string; role: 
   const body = (
     <div className="flex h-full flex-col">
       <div className="px-5 pt-6"><Logo /></div>
-      <nav className="mt-8 flex-1 space-y-1 px-3" aria-label="Негізгі мәзір">
+      <nav className="mt-8 flex-1 space-y-1 px-3" aria-label={tt("Негізгі мәзір")}>
         {nav.map(({ href, label, icon: Icon }) => {
           const active = path === href || (href !== "/dashboard" && path.startsWith(href + "/") && !nav.some((n) => n.href !== href && n.href.startsWith(href) && path.startsWith(n.href)));
           return (
@@ -39,19 +42,20 @@ export function Sidebar({ name, cls, role }: { name: string; cls: string; role: 
                   transition={{ type: "spring", stiffness: 500, damping: 40 }} />
               )}
               <Icon className="relative size-[18px]" />
-              <span className="relative">{label}</span>
+              <span className="relative">{tt(label)}</span>
             </Link>
           );
         })}
       </nav>
+      <div className="px-3 pb-1"><LangSwitch className="w-full [&>button]:flex-1" /></div>
       <div className="m-3 flex items-center gap-3 rounded-2xl border border-line bg-canvas p-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy text-xs font-semibold text-white">{initials}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{name}</p>
-          <p className="text-xs text-ink-faint">{role === "teacher" ? "Мұғалім" : `${cls} сынып`}</p>
+          <p className="text-xs text-ink-faint">{role === "teacher" ? tt("Мұғалім") : tt("{cls} сынып", { cls })}</p>
         </div>
         <form action="/api/auth/logout" method="post">
-          <button className="grid size-8 place-items-center rounded-lg text-ink-faint hover:bg-white hover:text-red-600" aria-label="Шығу" title="Шығу">
+          <button className="grid size-8 place-items-center rounded-lg text-ink-faint hover:bg-white hover:text-red-600" aria-label={tt("Шығу")} title={tt("Шығу")}>
             <LogOut className="size-4" />
           </button>
         </form>
@@ -64,14 +68,14 @@ export function Sidebar({ name, cls, role }: { name: string; cls: string; role: 
       <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r border-line bg-white lg:block">{body}</aside>
       <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-white/85 px-4 backdrop-blur lg:hidden">
         <Logo compact />
-        <button onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-xl hover:bg-brand-50" aria-label="Мәзірді ашу"><Menu className="size-5" /></button>
+        <button onClick={() => setOpen(true)} className="grid size-10 place-items-center rounded-xl hover:bg-brand-50" aria-label={tt("Мәзірді ашу")}><Menu className="size-5" /></button>
       </header>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-navy-900/30" onClick={() => setOpen(false)} />
           <motion.aside initial={{ x: -280 }} animate={{ x: 0 }} transition={{ type: "spring", stiffness: 420, damping: 40 }}
             className="absolute inset-y-0 left-0 w-72 bg-white shadow-lift">
-            <button onClick={() => setOpen(false)} className="absolute right-3 top-5 grid size-9 place-items-center rounded-lg hover:bg-brand-50" aria-label="Жабу"><X className="size-4" /></button>
+            <button onClick={() => setOpen(false)} className="absolute right-3 top-5 grid size-9 place-items-center rounded-lg hover:bg-brand-50" aria-label={tt("Жабу")}><X className="size-4" /></button>
             {body}
           </motion.aside>
         </div>

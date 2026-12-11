@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { useT } from "@/components/Lang";
 import { ELEMENTS, type Block, type Element } from "@/lib/elements";
 
 const BLOCK_STYLE: Record<Block, string> = {
@@ -11,16 +12,17 @@ const BLOCK_STYLE: Record<Block, string> = {
 const BLOCK_NAME: Record<Block, string> = { s: "s-элементтер", p: "p-элементтер", d: "d-элементтер", f: "f-элементтер" };
 
 export function PeriodicTable() {
+  const tt = useT();
   const [sel, setSel] = useState<Element | null>(ELEMENTS[0]);
   return (
     <div>
       <div className="mb-3 flex flex-wrap items-center gap-3 text-xs">
         {(Object.keys(BLOCK_STYLE) as Block[]).map((b) => (
-          <span key={b} className="flex items-center gap-1.5"><span className={`size-3 rounded border ${BLOCK_STYLE[b]}`} />{BLOCK_NAME[b]}</span>
+          <span key={b} className="flex items-center gap-1.5"><span className={`size-3 rounded border ${BLOCK_STYLE[b]}`} />{tt(BLOCK_NAME[b])}</span>
         ))}
         {sel && (
           <span className="ml-auto rounded-lg bg-navy px-3 py-1.5 text-white">
-            <b>{sel.symbol}</b> — {sel.name} · Z = {sel.z} · Ar = {sel.mass} · {sel.period}-период{sel.group ? ` · ${sel.group}-топ` : ""}
+            <b>{sel.symbol}</b> — {tt(sel.name)} · Z = {sel.z} · Ar = {sel.mass} · {tt("{n}-период", { n: sel.period })}{sel.group ? ` · ${tt("{n}-топ", { n: sel.group })}` : ""}
           </span>
         )}
       </div>

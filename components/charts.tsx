@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/components/Lang";
 import { motion } from "framer-motion";
 import { useId, useState } from "react";
 
@@ -27,6 +28,7 @@ export function ScoreRing({ value, max, size = 140, label }: { value: number; ma
 export interface LinePoint { label: string; value: number; hint?: string }
 
 export function LineChart({ points, max = 100, height = 220, suffix = "%" }: { points: LinePoint[]; max?: number; height?: number; suffix?: string }) {
+  const tt = useT();
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
   const [hover, setHover] = useState<number | null>(null);
   const W = 640;
@@ -40,7 +42,7 @@ export function LineChart({ points, max = 100, height = 220, suffix = "%" }: { p
   const ticks = [0, 0.25, 0.5, 0.75, 1].map((t) => Math.round(t * max));
   return (
     <div className="relative">
-      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label="Нәтижелер динамикасы">
+      <svg viewBox={`0 0 ${W} ${H}`} className="w-full" role="img" aria-label={tt("Нәтижелер динамикасы")}>
         <defs>
           <linearGradient id={`g${id}`} x1="0" x2="0" y1="0" y2="1">
             <stop offset="0%" stopColor="#2F62D9" stopOpacity=".18" />

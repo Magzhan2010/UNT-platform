@@ -24,7 +24,7 @@ LET = "ABCDEF"
 
 Q_HEADERS = ["id", "subject", "variant", "num", "type", "context_id", "question",
              "A", "B", "C", "D", "E", "F", "item_1", "item_2", "answer", "image_url",
-             "teacher_check", "teacher_note"]
+             "teacher_check", "teacher_note", "lang"]
 q_rows = []
 for q in qs:
     qid = f"{q['subject']}-v{q['variant']}-q{q['num']}"
@@ -33,7 +33,7 @@ for q in qs:
     q_rows.append([qid, q["subject"], q["variant"], q["num"], q["type"], q["context_id"], q["text"],
                    *[q["options"].get(l, "") for l in LET], items[0], items[1], q["answer"], "",
                    "TRUE" if (q["flag"] or q["needs_image"]) else "FALSE",
-                   (q["note"] + (" | суретті image_url-ға қосу керек" if q["needs_image"] else "")).strip(" |")])
+                   (q["note"] + (" | суретті image_url-ға қосу керек" if q["needs_image"] else "")).strip(" |"), "kk"])
 
 # image-based questions (math, physics, english, math literacy) cut from PDFs
 img_q_path = os.path.join(DATA, "questions_img.json")
@@ -45,7 +45,7 @@ for q in img_qs:
     items = q["items"] + ["", ""]
     q_rows.append([qid, q["subject"], q["variant"], q["num"], q["type"], q["context_id"], "",
                    *[q["options"].get(l, "") for l in LET], items[0], items[1], q["answer"], q["image"],
-                   "FALSE", "сұрақ суретте (PDF-тен)"])
+                   "FALSE", "сұрақ суретте (PDF-тен)", "kk"])
     qs.append({**q, "variants_only": True})
 
 C_HEADERS = ["id", "subject", "variant", "title", "text"]
@@ -57,7 +57,7 @@ for q in qs:
     variants.setdefault(q["subject"], set()).add(q["variant"])
 
 T_HEADERS = ["test_id", "title", "kind", "sections", "duration_min", "active", "shuffle_options",
-             "show_answers", "max_violations", "attempts_allowed", "classes", "open_from", "close_at"]
+             "show_answers", "max_violations", "attempts_allowed", "classes", "open_from", "close_at", "lang"]
 t_rows = []
 ENT_PAIRS = [("math", "physics"), ("math", "informatics"), ("math", "geography"),
              ("chemistry", "biology"), ("biology", "geography"), ("english", "world_history"),
@@ -67,12 +67,12 @@ for a, b in ENT_PAIRS:
     for v in range(1, n + 1):
         t_rows.append([f"ent-{a}-{b}-v{v}", f"Пробный ҰБТ: {SUBJECT_NAMES[a]} + {SUBJECT_NAMES[b]} — {v}-нұсқа",
                        "ent", f"math_literacy:{v};reading_literacy:{v};kaz_history:{v};{a}:{v};{b}:{v}", 240, "TRUE", "TRUE", "after_close",
-                       3, 1, "", "", ""])
+                       3, 1, "", "", "", "kk"])
 for s in SUBJECT_NAMES:
     for v in sorted(variants[s]):
         dur = 30 if s == "kaz_history" else 20 if s in ("math_literacy", "reading_literacy") else 80
         t_rows.append([f"{s}-v{v}", f"{SUBJECT_NAMES[s]} — {v}-нұсқа", "practice", f"{s}:{v}", dur,
-                       "TRUE", "TRUE", "immediately", 3, 3, "", "", ""])
+                       "TRUE", "TRUE", "immediately", 3, 3, "", "", "", "kk"])
 
 S_HEADERS = ["id", "full_name", "class", "login", "password", "role", "profile_subjects", "target_score"]
 s_rows = [
@@ -90,6 +90,7 @@ README = [
     ["Contexts", "26–30 сұрақтарға арналған мәтіндер. Questions.context_id осы кестенің id-ына сілтейді."],
     ["Tests", "Тесттер. sections: пән:нұсқа; бөліп жазу — нүктелі үтір. kind: ent | practice. show_answers: immediately | after_close | never"],
     ["", "max_violations — неше бұзушылықтан кейін тест автоматты түрде тапсырылады. classes — бос болса барлығына (немесе 11A,11B)."],
+    ["lang", "Questions және Tests кестелеріндегі lang: kk (қазақша) немесе ru (орысша). Орысша тест қосу: сұрақтарды id-і бірегей (мысалы ru-chemistry-v1-q1) және lang=ru етіп қосыңыз, Tests-ке lang=ru жолын қосыңыз."],
     ["Students", "Оқушылар мен мұғалімдер. role: student | teacher. password: жай мәтін немесе sha256:<hex> (scripts/hash-password.mjs)."],
     ["Results", "Платформа автоматты түрде толтырады — қолмен өзгертпеңіз."],
     ["Attempts", "Басталған әрекеттер (платформа толтырады)."],

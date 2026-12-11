@@ -4,22 +4,25 @@ import { AlertTriangle, ClipboardList, Compass, Download, KeyRound, ShieldAlert,
 import { BarList, FadeIn } from "@/components/charts";
 import { EmptyState, PageHeader, Pct, StatCard } from "@/components/ui";
 import { requireSession } from "@/lib/auth";
-import { getAllDirections, getQuestions, getResults, getStudents, storageMode } from "@/lib/db";
+import { getAllDirections, getQuestions, getResults, getStudents, getTests, storageMode } from "@/lib/db";
 import { pairOf } from "@/lib/directions";
 import { questionTitle } from "@/lib/answer-format";
 import { studentStats, TYPE_LABELS } from "@/lib/stats";
 import { finalizeExpired, sectionQuestions } from "@/lib/exam";
 import { fmtDate } from "@/lib/stats";
 import { subjectName } from "@/lib/subjects";
+import { getLang, getT } from "@/lib/i18n-server";
 
 export const metadata: Metadata = { title: "Сынып шолуы" };
 export const dynamic = "force-dynamic";
 
 export default async function TeacherPage({ searchParams }: { searchParams: Promise<{ cls?: string; test?: string }> }) {
+  const tt = await getT();
+  const lang = await getLang();
   await requireSession("teacher");
   const sp = await searchParams;
   await finalizeExpired();
-  const [results, students, questions, directions] = await Promise.all([getResults(), getStudents(), getQuestions(), getAllDirections()]);
+  const [results, students, questions, directions, tests] = await Promise.all([getResults(), getStudents(), getQuestions(), getAllDirections(), getTests()]);
   const pupils = students.filter((s) => s.role === "student");
   const classes = Array.from(new Set(pupils.map((p) => p.className).filter(Boolean))).sort();
   const cls = sp.cls && classes.includes(sp.cls) ? sp.cls : "";
@@ -33,7 +36,7 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
   const dirCountMap = new Map<string, number>();
   pupils.filter((p) => !cls || p.className === cls).forEach((p) => {
     const d = directions.get(p.id);
-    if (d) dirCountMap.set(pairOf(d.pair)?.label ?? d.pair, (dirCountMap.get(pairOf(d.pair)?.label ?? d.pair) ?? 0) + 1);
+    if (d) { const k = tt(pairOf(d.pair)?.label ?? d.pair); dirCountMap.set(k, (dirCountMap.get(k) ?? 0) + 1); }
   });
   const dirCounts = Array.from(dirCountMap.entries()).sort((a, b) => b[1] - a[1]);
   const avg = rs.length ? Math.round(rs.reduce((a, r) => a + r.percent, 0) / rs.length) : 0;
@@ -55,9 +58,9 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
   const difficulty: { label: string; value: number; max: number; sub: string }[] = [];
   if (tr.length) {
     for (const sec of tr[0].sections) {
-      for (const q of sectionQuestions(questions, sec.subject, sec.variant)) {
+      for (const q of sectionQuestions(questions, sec.subject, sec.variant, tests.find((x) => x.id === testId)?.lang)) {
         const full = tr.filter((r) => { const a = r.answers[q.id]; return a && a.p === a.m; }).length;
-        difficulty.push({ label: `${subjectName(q.subject)} · ${q.num}. ${questionTitle(q).slice(0, 70)}`, value: full, max: tr.length, sub: `${Math.round((full / tr.length) * 100)}% толық дұрыс` });
+        difficulty.push({ label: `${tt(subjectName(q.subject))} · ${q.num}. ${questionTitle(q).slice(0, 70)}`, value: full, max: tr.length, sub: tt("{round}% толық дұрыс", { round: Math.round((full / tr.length) * 100) }) });
       }
     }
     difficulty.sort((a, b) => a.value / a.max - b.value / b.max);
@@ -67,35 +70,35 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
 
   return (
     <>
-      <PageHeader eyebrow="Мұғалім" title="Сынып шолуы"
-        desc={`11-сынып оқушыларының прогресі, бағыттары мен қателері. Дерекқор: ${storageMode()}.`}
+      <PageHeader eyebrow={tt("Мұғалім")} title={tt("Сынып шолуы")}
+        desc={tt("11-сынып оқушыларының прогресі, бағыттары мен қателері. Дерекқор: {storageMode}.", { storageMode: storageMode() })}
         action={
           <div className="flex flex-wrap gap-2">
-          <Link href="/teacher/accounts" className="btn-outline"><KeyRound className="size-4" /> Аккаунттар</Link>
-          <a href="/api/teacher/results.csv" className="btn-outline"><Download className="size-4" /> Нәтижелер CSV</a>
+          <Link href="/teacher/accounts" className="btn-outline"><KeyRound className="size-4" />{tt(" Аккаунттар")}</Link>
+          <a href="/api/teacher/results.csv" className="btn-outline"><Download className="size-4" />{tt(" Нәтижелер CSV")}</a>
           <form className="flex gap-2">
-            <select name="cls" defaultValue={cls} className="input h-10 w-auto" aria-label="Сынып">
-              <option value="">Барлық сыныптар</option>
+            <select name="cls" defaultValue={cls} className="input h-10 w-auto" aria-label={tt("Сынып")}>
+              <option value="">{tt("Барлық сыныптар")}</option>
               {classes.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
-            <button className="btn-outline">Сүзу</button>
+            <button className="btn-outline">{tt("Сүзу")}</button>
           </form>
           </div>
         } />
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <StatCard icon={Users} label="Оқушылар" value={table.length} hint={`${table.filter((r) => r.dir).length} бағытын таңдаған`} />
-        <StatCard icon={ClipboardList} label="Тапсырылған тест" value={rs.length} delay={60} />
-        <StatCard icon={TrendingUp} label="Орташа нәтиже" value={`${avg}%`} delay={120} />
-        <StatCard icon={ShieldAlert} label="Бұзушылықтар" value={totalViol} hint="барлық тесттерде" delay={180} />
+        <StatCard icon={Users} label={tt("Оқушылар")} value={table.length} hint={tt("{filter} бағытын таңдаған", { filter: table.filter((r) => r.dir).length })} />
+        <StatCard icon={ClipboardList} label={tt("Тапсырылған тест")} value={rs.length} delay={60} />
+        <StatCard icon={TrendingUp} label={tt("Орташа нәтиже")} value={`${avg}%`} delay={120} />
+        <StatCard icon={ShieldAlert} label={tt("Бұзушылықтар")} value={totalViol} hint={tt("барлық тесттерде")} delay={180} />
       </div>
 
       <FadeIn className="card mt-6 overflow-hidden" delay={0.1}>
-        <h2 className="px-6 pt-6 font-semibold text-navy">Оқушылар рейтингі</h2>
+        <h2 className="px-6 pt-6 font-semibold text-navy">{tt("Оқушылар рейтингі")}</h2>
         <div className="mt-3 overflow-x-auto">
           <table className="w-full text-sm">
             <thead className="text-left text-xs text-ink-faint">
-              <tr><th className="px-6 py-2 font-medium">#</th><th className="px-3 py-2 font-medium">Оқушы</th><th className="px-3 py-2 font-medium">Бағыт</th><th className="px-3 py-2 font-medium">Тест</th><th className="px-3 py-2 font-medium">Орташа</th><th className="px-3 py-2 font-medium">Соңғы ҰБТ</th><th className="px-3 py-2 font-medium">Әлсіз пән</th><th className="px-3 py-2 font-medium">Бұзушылық</th></tr>
+              <tr><th className="px-6 py-2 font-medium">#</th><th className="px-3 py-2 font-medium">{tt("Оқушы")}</th><th className="px-3 py-2 font-medium">{tt("Бағыт")}</th><th className="px-3 py-2 font-medium">{tt("Тест")}</th><th className="px-3 py-2 font-medium">{tt("Орташа")}</th><th className="px-3 py-2 font-medium">{tt("Соңғы ҰБТ")}</th><th className="px-3 py-2 font-medium">{tt("Әлсіз пән")}</th><th className="px-3 py-2 font-medium">{tt("Бұзушылық")}</th></tr>
             </thead>
             <tbody className="divide-y divide-line">
               {table.map((row, i) => (
@@ -107,10 +110,10 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
                       {row.p.fullName}
                     </Link>
                   </td>
-                  <td className="px-3 py-3 text-ink-soft">{row.dir ? <span title={row.dir.field}>{pairOf(row.dir.pair)?.label ?? "—"}</span> : <span className="chip bg-amber-50 text-amber-700">толтырылмаған</span>}</td>
+                  <td className="px-3 py-3 text-ink-soft">{row.dir ? <span title={row.dir.field}>{tt(pairOf(row.dir.pair)?.label ?? "—")}</span> : <span className="chip bg-amber-50 text-amber-700">{tt("толтырылмаған")}</span>}</td>
                   <td className="px-3 py-3 tabular-nums">{row.n}</td>
                   <td className="px-3 py-3">{row.avg == null ? <span className="text-ink-faint">—</span> : <Pct value={row.avg} />}</td>
-                  <td className="px-3 py-3">{row.lastEnt ? <Link className="text-brand hover:underline" href={`/results/${encodeURIComponent(row.lastEnt.attemptId)}`}>{row.lastEnt.score}/{row.lastEnt.maxScore} · {fmtDate(row.lastEnt.submittedAt)}</Link> : <span className="text-ink-faint">—</span>}</td>
+                  <td className="px-3 py-3">{row.lastEnt ? <Link className="text-brand hover:underline" href={`/results/${encodeURIComponent(row.lastEnt.attemptId)}`}>{row.lastEnt.score}/{row.lastEnt.maxScore} · {fmtDate(row.lastEnt.submittedAt, false, lang)}</Link> : <span className="text-ink-faint">—</span>}</td>
                   <td className="px-3 py-3 text-ink-soft">{row.weakest ? `${row.weakest.name} (${row.weakest.pct}%)` : "—"}</td>
                   <td className="px-3 py-3">{row.viol ? <span className="chip bg-red-50 text-red-700"><AlertTriangle className="size-3" />{row.viol}</span> : <span className="text-ink-faint">0</span>}</td>
                 </tr>
@@ -122,42 +125,42 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
 
       <div className="mt-6 grid gap-6 lg:grid-cols-3">
         <FadeIn className="card p-6">
-          <h3 className="font-semibold text-navy">Пәндер бойынша (сынып)</h3>
-          <p className="mb-5 text-xs text-ink-faint">Ең әлсізі жоғарыда</p>
-          {classSt.subjects.length ? <BarList rows={classSt.subjects.slice().reverse().map((x) => ({ label: x.name, value: x.got, max: x.max, sub: `${x.pct}%` }))} /> : <p className="text-sm text-ink-soft">Нәтиже жоқ.</p>}
+          <h3 className="font-semibold text-navy">{tt("Пәндер бойынша (сынып)")}</h3>
+          <p className="mb-5 text-xs text-ink-faint">{tt("Ең әлсізі жоғарыда")}</p>
+          {classSt.subjects.length ? <BarList rows={classSt.subjects.slice().reverse().map((x) => ({ label: x.name, value: x.got, max: x.max, sub: `${x.pct}%` }))} /> : <p className="text-sm text-ink-soft">{tt("Нәтиже жоқ.")}</p>}
         </FadeIn>
         <FadeIn className="card p-6" delay={0.05}>
-          <h3 className="font-semibold text-navy">Тапсырма түрлері (сынып)</h3>
-          <p className="mb-5 text-xs text-ink-faint">Қай форматта жиі қателеседі</p>
-          {classSt.byType.size ? <BarList rows={Array.from(classSt.byType.entries()).map(([k, v]) => ({ label: TYPE_LABELS[k] ?? k, value: v.got, max: v.max, sub: `${Math.round((v.got / Math.max(v.max, 1)) * 100)}%` }))} /> : <p className="text-sm text-ink-soft">Нәтиже жоқ.</p>}
+          <h3 className="font-semibold text-navy">{tt("Тапсырма түрлері (сынып)")}</h3>
+          <p className="mb-5 text-xs text-ink-faint">{tt("Қай форматта жиі қателеседі")}</p>
+          {classSt.byType.size ? <BarList rows={Array.from(classSt.byType.entries()).map(([k, v]) => ({ label: tt(TYPE_LABELS[k] ?? k), value: v.got, max: v.max, sub: `${Math.round((v.got / Math.max(v.max, 1)) * 100)}%` }))} /> : <p className="text-sm text-ink-soft">{tt("Нәтиже жоқ.")}</p>}
         </FadeIn>
         <FadeIn className="card p-6" delay={0.1}>
-          <h3 className="flex items-center gap-2 font-semibold text-navy"><Compass className="size-4 text-brand" /> Бағыттар</h3>
-          <p className="mb-5 text-xs text-ink-faint">Оқушылар таңдаған бейіндік пәндер</p>
-          {dirCounts.length ? <BarList rows={dirCounts.map(([label, n]) => ({ label, value: n, max: table.length, sub: `${n} оқушы` }))} /> : <p className="text-sm text-ink-soft">Әзірге ешкім бағыт таңдамаған.</p>}
+          <h3 className="flex items-center gap-2 font-semibold text-navy"><Compass className="size-4 text-brand" />{tt(" Бағыттар")}</h3>
+          <p className="mb-5 text-xs text-ink-faint">{tt("Оқушылар таңдаған бейіндік пәндер")}</p>
+          {dirCounts.length ? <BarList rows={dirCounts.map(([label, n]) => ({ label, value: n, max: table.length, sub: tt("{n} оқушы", { n }) }))} /> : <p className="text-sm text-ink-soft">{tt("Әзірге ешкім бағыт таңдамаған.")}</p>}
         </FadeIn>
       </div>
 
       <div className="mb-4 mt-10 flex flex-wrap items-end justify-between gap-3">
-        <h2 className="text-lg font-bold text-navy">Тест талдауы</h2>
+        <h2 className="text-lg font-bold text-navy">{tt("Тест талдауы")}</h2>
         {testIds.length > 0 && (
           <form className="flex gap-2">
             {cls && <input type="hidden" name="cls" value={cls} />}
-            <select name="test" defaultValue={testId} className="input h-10 w-auto max-w-[360px]" aria-label="Тест">
-              {testIds.map((t) => <option key={t} value={t}>{rs.find((r) => r.testId === t)?.testTitle ?? t}</option>)}
+            <select name="test" defaultValue={testId} className="input h-10 w-auto max-w-[360px]" aria-label={tt("Тест")}>
+              {testIds.map((t) => <option key={t} value={t}>{tt(rs.find((r) => r.testId === t)?.testTitle ?? t)}</option>)}
             </select>
-            <button className="btn-outline">Көрсету</button>
+            <button className="btn-outline">{tt("Көрсету")}</button>
           </form>
         )}
       </div>
 
       {tr.length === 0 ? (
-        <div className="card"><EmptyState icon={ClipboardList} title="Нәтиже әлі жоқ" desc="Оқушылар тест тапсырғаннан кейін мұнда әр сұрақтың қиындығы мен балл таралуы көрсетіледі." /></div>
+        <div className="card"><EmptyState icon={ClipboardList} title={tt("Нәтиже әлі жоқ")} desc={tt("Оқушылар тест тапсырғаннан кейін мұнда әр сұрақтың қиындығы мен балл таралуы көрсетіледі.")} /></div>
       ) : (
         <div className="grid gap-6 lg:grid-cols-[340px_1fr]">
           <FadeIn className="card p-6">
-            <h3 className="font-semibold text-navy">Балл таралуы</h3>
-            <p className="text-xs text-ink-faint">{tr.length} нәтиже · орташа {Math.round(tr.reduce((a, r) => a + r.percent, 0) / tr.length)}%</p>
+            <h3 className="font-semibold text-navy">{tt("Балл таралуы")}</h3>
+            <p className="text-xs text-ink-faint">{tr.length}{tt(" нәтиже · орташа ")}{Math.round(tr.reduce((a, r) => a + r.percent, 0) / tr.length)}%</p>
             <div className="mt-6 flex h-40 items-end gap-2">
               {buckets.map((b) => (
                 <div key={b.lo} className="flex flex-1 flex-col items-center gap-1.5">
@@ -177,8 +180,8 @@ export default async function TeacherPage({ searchParams }: { searchParams: Prom
             </ul>
           </FadeIn>
           <FadeIn className="card p-6" delay={0.05}>
-            <h3 className="font-semibold text-navy">Ең қиын сұрақтар</h3>
-            <p className="mb-5 text-xs text-ink-faint">Толық балл алған оқушылар үлесі бойынша — ең төменгісі жоғарыда</p>
+            <h3 className="font-semibold text-navy">{tt("Ең қиын сұрақтар")}</h3>
+            <p className="mb-5 text-xs text-ink-faint">{tt("Толық балл алған оқушылар үлесі бойынша — ең төменгісі жоғарыда")}</p>
             <BarList rows={difficulty.slice(0, 12)} />
           </FadeIn>
         </div>
