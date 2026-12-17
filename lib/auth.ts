@@ -3,6 +3,7 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { checkStudentPassword } from "./accounts";
 import { getStudents } from "./db";
+import { checkTeacherPassword, getTeacher, saveTeacher } from "./teachers";
 import { readSessionToken, SESSION_COOKIE, sha256Hex, signPayload } from "./session-token";
 import type { Session, Student } from "./types";
 
@@ -20,6 +21,12 @@ export async function requireSession(role?: "teacher"): Promise<Session> {
   return s;
 }
 
+export async function requireAdmin(): Promise<Session> {
+  const s = await requireSession("teacher");
+  if (!s.admin) redirect("/teacher");
+  return s;
+}
+
 async function passwordMatches(stored: string, given: string): Promise<boolean> {
   if (!stored) return false;
   if (stored.startsWith("sha256:")) return stored.slice(7).toLowerCase() === (await sha256Hex(given));
@@ -31,10 +38,16 @@ export async function login(loginName: string, password: string): Promise<Studen
   const name = loginName.trim().toLowerCase();
   const user = students.find((s) => s.login === name || s.email.toLowerCase() === name || s.id === name);
   if (!user) return null;
-  const ok = user.source === "dss" ? await checkStudentPassword(user.id, password) : await passwordMatches(user.password, password);
+  let ok = false;
+  if (user.source === "dss") ok = await checkStudentPassword(user.id, password);
+  else if (user.source === "kv") {
+    const t = await getTeacher(user.id);
+    ok = Boolean(t && checkTeacherPassword(t, password));
+    if (ok && t) saveTeacher({ ...t, lastLoginAt: new Date().toISOString() }).catch(() => {});
+  } else ok = await passwordMatches(user.password, password);
   if (!ok) return null;
   const session: Session = {
-    sid: user.id, name: user.fullName, role: user.role, cls: user.className,
+    sid: user.id, name: user.fullName, role: user.role, cls: user.className, admin: Boolean(user.admin),
     exp: Date.now() + SESSION_HOURS * 3600_000,
   };
   const store = await cookies();

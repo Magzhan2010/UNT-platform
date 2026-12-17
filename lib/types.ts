@@ -14,6 +14,8 @@ export interface Question {
   answer: string; // single: "B" | multi: "A,C" | match: "1-B,2-D"
   image: string;
   lang: "kk" | "ru";
+  /** note left at import time for a teacher to verify */
+  importNote?: string;
 }
 
 export interface Context {
@@ -47,6 +49,8 @@ export interface Test {
   closeAt: Date | null;
   /** language of the questions: kk (default) or ru */
   lang: "kk" | "ru";
+  /** set for tests written by a teacher on the site */
+  authorName?: string;
 }
 
 export interface Student {
@@ -62,7 +66,9 @@ export interface Student {
   targetScore: number | null;
   photoUrl: string | null;
   mentor: string;
-  source: "dss" | "sheet";
+  source: "dss" | "sheet" | "kv";
+  /** may manage teacher accounts */
+  admin?: boolean;
 }
 
 /** Latest answer state of an attempt, sent by the exam page every few seconds. */
@@ -128,4 +134,5 @@ export interface Session {
   role: Role;
   cls: string;
   exp: number;
+  admin?: boolean;
 }

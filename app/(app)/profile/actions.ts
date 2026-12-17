@@ -2,6 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { checkStudentPassword, setStudentPassword } from "@/lib/accounts";
 import { requireSession } from "@/lib/auth";
+import { checkTeacherPassword, getTeacher, setTeacherPassword } from "@/lib/teachers";
 import { saveDirection } from "@/lib/db";
 import { ENT_PAIRS, FIELDS, type Direction } from "@/lib/directions";
 
@@ -37,13 +38,20 @@ export async function saveDirectionAction(_: FormState, form: FormData): Promise
 
 export async function changePasswordAction(_: FormState, form: FormData): Promise<FormState> {
   const s = await requireSession();
-  if (s.role !== "student") return { error: "Мұғалім құпиясөзі кестеде өзгертіледі." };
   const current = String(form.get("current") ?? "");
   const next = String(form.get("next") ?? "");
   const repeat = String(form.get("repeat") ?? "");
-  if (!(await checkStudentPassword(s.sid, current))) return { error: "Қазіргі құпиясөз дұрыс емес." };
   if (next.length < 8) return { error: "Жаңа құпиясөз кемінде 8 таңба болсын." };
   if (next !== repeat) return { error: "Жаңа құпиясөздер сәйкес келмейді." };
+  if (s.role === "teacher") {
+    const t = await getTeacher(s.sid);
+    if (!t) return { error: "Мұғалім құпиясөзі кестеде өзгертіледі." };
+    if (!checkTeacherPassword(t, current)) return { error: "Қазіргі құпиясөз дұрыс емес." };
+    await setTeacherPassword(t, next, false);
+    revalidatePath("/profile");
+    return { ok: "Құпиясөз өзгертілді" };
+  }
+  if (!(await checkStudentPassword(s.sid, current))) return { error: "Қазіргі құпиясөз дұрыс емес." };
   await setStudentPassword(s.sid, next);
   return { ok: "Құпиясөз өзгертілді" };
 }

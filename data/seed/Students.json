@@ -1,1 +1,1 @@
-[["id", "full_name", "class", "login", "password", "role", "profile_subjects", "target_score"], ["t001", "Мұғалім", "", "teacher", "sha256:22fc963f9e182fa76acdf0a342fa9cc4fc24726703ffea0274c6215b1a55f13f", "teacher", "", ""]]
+[["id", "full_name", "class", "login", "password", "role", "profile_subjects", "target_score", "admin"], ["t001", "Мұғалім", "", "teacher", "sha256:22fc963f9e182fa76acdf0a342fa9cc4fc24726703ffea0274c6215b1a55f13f", "teacher", "", "", "true"]]

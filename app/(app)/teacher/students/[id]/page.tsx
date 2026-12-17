@@ -48,7 +48,7 @@ export default async function TeacherStudentPage({ params, searchParams }: { par
 
   return (
     <>
-      <Link href="/teacher" className="btn-ghost -ml-3 mb-2 h-8 px-3 text-xs"><ArrowLeft className="size-3.5" />{tt(" Сынып шолуы")}</Link>
+      <Link href="/teacher/class" className="btn-ghost -ml-3 mb-2 h-8 px-3 text-xs"><ArrowLeft className="size-3.5" />{tt(" Сынып шолуы")}</Link>
       <PageHeader eyebrow={tt("Оқушы")} title={student.fullName} desc={pair ? `${tt("Бағыт:")} ${tt(pair.label)}${direction?.targetScore ? ` · ${tt("мақсат {target}", { target: direction.targetScore })}` : ""}` : tt("Бағыт әлі таңдалмаған")} />
       <IdentityCard name={student.fullName} cls={student.className} dss={dss} />
 

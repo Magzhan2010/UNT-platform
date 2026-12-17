@@ -5,10 +5,12 @@
 import "server-only";
 import { promises as fs } from "node:fs";
 import path from "node:path";
+import { customQuestionId, getAllEdits, getCustomTests, type CustomTest, type QEdit } from "./content";
 import type { Direction } from "./directions";
 import { dssGrade11 } from "./dss";
 import { kv, kvGetJson, kvSetJson } from "./kv";
 import { readTabs, sheetsEnabled } from "./sheets";
+import { listTeachers } from "./teachers";
 import type { Attempt, Context, Question, QType, ResultRow, Section, ShowAnswers, Snapshot, Student, Test } from "./types";
 
 type Tab = "Questions" | "Contexts" | "Tests" | "Students";
@@ -63,7 +65,8 @@ const date = (v: string) => {
 
 /* ---------------- content ---------------- */
 
-export async function getQuestions(): Promise<Question[]> {
+/** Questions exactly as imported (seed / Sheets), before teacher corrections. */
+export async function getBaseQuestions(): Promise<Question[]> {
   return objects(await rows("Questions")).map((r) => ({
     id: r.id || `${r.subject}-v${r.variant}-q${r.num}`,
     subject: r.subject,
@@ -77,7 +80,38 @@ export async function getQuestions(): Promise<Question[]> {
     answer: (r.answer || "").replace(/\s+/g, "").toUpperCase(),
     image: r.image_url,
     lang: r.lang === "ru" ? "ru" : "kk",
+    importNote: truthy(r.teacher_check ?? "") ? (r.teacher_note?.trim() || "Мұғалім тексеруі керек") : undefined,
   }));
+}
+
+const OVERLAY_MS = 8000;
+let overlayMemo: { at: number; edits: Map<string, QEdit>; custom: CustomTest[] } | null = null;
+async function overlay() {
+  if (overlayMemo && Date.now() - overlayMemo.at < OVERLAY_MS) return overlayMemo;
+  const [edits, custom] = await Promise.all([
+    getAllEdits().catch((e) => { console.error("qedit:", e); return new Map<string, QEdit>(); }),
+    getCustomTests().catch((e) => { console.error("ctest:", e); return [] as CustomTest[]; }),
+  ]);
+  overlayMemo = { at: Date.now(), edits, custom };
+  return overlayMemo;
+}
+/** Call after a teacher changes content so this server instance sees it at once. */
+export function invalidateContent(): void {
+  overlayMemo = null;
+}
+
+function customQuestions(t: CustomTest): Question[] {
+  return t.questions.map((q, i) => ({
+    id: customQuestionId(t.id, i), subject: t.subject, variant: t.variant, num: i + 1, type: q.type, contextId: "",
+    text: q.text, options: q.options, items: q.items, answer: q.answer, image: q.image, lang: t.lang,
+  }));
+}
+
+/** Base questions + teacher corrections + questions of teacher-made tests. */
+export async function getQuestions(): Promise<Question[]> {
+  const [base, ov] = await Promise.all([getBaseQuestions(), overlay()]);
+  const fixed = ov.edits.size ? base.map((q) => { const e = ov.edits.get(q.id); return e ? { ...q, ...e.fields } : q; }) : base;
+  return [...fixed, ...ov.custom.flatMap(customQuestions)];
 }
 
 export async function getContexts(): Promise<Map<string, Context>> {
@@ -95,6 +129,18 @@ export function parseSections(s: string): Section[] {
 }
 
 export async function getTests(): Promise<Test[]> {
+  const [base, ov] = await Promise.all([getBaseTests(), overlay()]);
+  const custom: Test[] = ov.custom.map((t) => ({
+    id: t.id, title: t.title, kind: "practice", sections: [{ subject: t.subject, variant: t.variant }],
+    durationMin: t.durationMin, active: t.active && t.questions.length > 0, shuffleOptions: t.shuffleOptions,
+    showAnswers: t.showAnswers, maxViolations: 3, attemptsAllowed: t.attemptsAllowed, classes: t.classes,
+    openFrom: t.openFrom ? date(t.openFrom) : null, closeAt: t.closeAt ? date(t.closeAt) : null, lang: t.lang,
+    authorName: t.createdByName,
+  }));
+  return [...base, ...custom];
+}
+
+async function getBaseTests(): Promise<Test[]> {
   return objects(await rows("Tests")).map((r) => ({
     id: r.test_id,
     title: r.title,
@@ -133,15 +179,24 @@ async function sheetPeople(): Promise<Student[]> {
     photoUrl: null,
     mentor: "",
     source: "sheet",
+    admin: r.role === "teacher" && truthy(r.admin ?? ""),
+  }));
+}
+
+async function kvTeachers(): Promise<Student[]> {
+  return (await listTeachers()).filter((t) => t.active).map((t) => ({
+    id: t.id, fullName: t.fullName, className: "", login: t.email, email: t.email, password: "",
+    role: "teacher", profileSubjects: t.subjects, targetScore: null, photoUrl: null, mentor: "", source: "kv", admin: t.admin,
   }));
 }
 
 /** Teachers from the Students tab + every 11th grader from the DLS API. */
 export async function getStudents(): Promise<Student[]> {
-  const [sheet, dss, directions] = await Promise.all([
+  const [sheet, dss, directions, teachers] = await Promise.all([
     sheetPeople(),
     dssGrade11().catch((e) => { console.error("DLS API:", e); return []; }),
     getAllDirections(),
+    kvTeachers().catch((e) => { console.error("teachers:", e); return [] as Student[]; }),
   ]);
   const fromDss: Student[] = dss.map((d) => {
     const dir = directions.get(d.id);
@@ -162,7 +217,9 @@ export async function getStudents(): Promise<Student[]> {
     };
   });
   const ids = new Set(fromDss.map((s) => s.id));
-  return [...fromDss, ...sheet.filter((s) => !ids.has(s.id))];
+  const sheetOk = sheet.filter((s) => !ids.has(s.id));
+  sheetOk.forEach((s) => ids.add(s.id));
+  return [...fromDss, ...sheetOk, ...teachers.filter((t) => !ids.has(t.id))];
 }
 
 export async function getStudent(id: string): Promise<Student | undefined> {

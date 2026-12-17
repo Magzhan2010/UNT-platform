@@ -10,6 +10,14 @@ interface Backend {
   set(key: string, value: string): Promise<void>;
   /** all keys that start with `${group}:` */
   keys(group: string): Promise<string[]>;
+  /** many values at once (one round-trip on Redis) */
+  mget(keys: string[]): Promise<(string | null)[]>;
+}
+
+async function each(b: { get(key: string): Promise<string | null> }, keys: string[]): Promise<(string | null)[]> {
+  const out: (string | null)[] = [];
+  for (let i = 0; i < keys.length; i += 25) out.push(...(await Promise.all(keys.slice(i, i + 25).map((k) => b.get(k)))));
+  return out;
 }
 
 const group = (key: string) => key.split(":")[0];
@@ -37,6 +45,16 @@ function redisBackend(url: string, token: string): Backend {
     async keys(g) {
       const r = (await call(["SMEMBERS", `idx:${g}`])) as { result: string[] };
       return r.result ?? [];
+    },
+    async mget(keys) {
+      const out: (string | null)[] = [];
+      for (let i = 0; i < keys.length; i += 400) {
+        const part = keys.slice(i, i + 400);
+        if (!part.length) continue;
+        const r = (await call(["MGET", ...part])) as { result: (string | null)[] };
+        out.push(...(r.result ?? part.map(() => null)));
+      }
+      return out;
     },
   };
 }
@@ -74,6 +92,7 @@ function blobBackend(): Backend {
       } while (cursor);
       return out;
     },
+    async mget(keys) { return each(this, keys); },
   };
 }
 
@@ -94,6 +113,7 @@ function localBackend(): Backend {
         return (await fs.readdir(dir)).map((f) => decodeURIComponent(f.replace(/\.json$/, ""))).filter((k) => k.startsWith(g + ":"));
       } catch { return []; }
     },
+    async mget(keys) { return each(this, keys); },
   };
 }
 
@@ -112,6 +132,15 @@ export async function kvGetJson<T>(key: string): Promise<T | null> {
   const raw = await kv().get(key);
   if (raw == null) return null;
   try { return JSON.parse(raw) as T; } catch { return null; }
+}
+
+export async function kvMgetJson<T>(keys: string[]): Promise<(T | null)[]> {
+  if (!keys.length) return [];
+  const raws = await kv().mget(keys);
+  return raws.map((raw) => {
+    if (raw == null) return null;
+    try { return JSON.parse(raw) as T; } catch { return null; }
+  });
 }
 
 export async function kvSetJson(key: string, value: unknown): Promise<void> {

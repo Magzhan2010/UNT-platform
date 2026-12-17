@@ -3,7 +3,7 @@ import { useT } from "@/components/Lang";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion } from "framer-motion";
-import { BarChart3, ClipboardList, KeyRound, LayoutDashboard, LogOut, Menu, User, Users, X } from "lucide-react";
+import { BarChart3, ClipboardCheck, ClipboardList, FilePlus2, KeyRound, LayoutDashboard, LogOut, Menu, ShieldCheck, User, Users, X } from "lucide-react";
 import { useState } from "react";
 import { LangSwitch } from "./Lang";
 import { Logo } from "./Logo";
@@ -15,17 +15,21 @@ const STUDENT_NAV = [
   { href: "/profile", label: "Профиль", icon: User },
 ];
 const TEACHER_NAV = [
-  { href: "/teacher", label: "Сынып шолуы", icon: Users },
-  { href: "/teacher/accounts", label: "Аккаунттар", icon: KeyRound },
+  { href: "/teacher", label: "Басты бет", icon: LayoutDashboard },
+  { href: "/teacher/class", label: "Сынып шолуы", icon: Users },
+  { href: "/teacher/review", label: "Сұрақтарды тексеру", icon: ClipboardCheck },
+  { href: "/teacher/my-tests", label: "Менің тесттерім", icon: FilePlus2 },
   { href: "/tests", label: "Тесттер", icon: ClipboardList },
+  { href: "/teacher/accounts", label: "Оқушы аккаунттары", icon: KeyRound },
   { href: "/profile", label: "Профиль", icon: User },
 ];
+const ADMIN_NAV = [{ href: "/teacher/team", label: "Мұғалімдер", icon: ShieldCheck }];
 
-export function Sidebar({ name, cls, role }: { name: string; cls: string; role: "student" | "teacher" }) {
+export function Sidebar({ name, cls, role, admin = false }: { name: string; cls: string; role: "student" | "teacher"; admin?: boolean }) {
   const tt = useT();
   const path = usePathname();
   const [open, setOpen] = useState(false);
-  const nav = role === "teacher" ? TEACHER_NAV : STUDENT_NAV;
+  const nav = role === "teacher" ? (admin ? [...TEACHER_NAV.slice(0, -1), ...ADMIN_NAV, TEACHER_NAV[TEACHER_NAV.length - 1]] : TEACHER_NAV) : STUDENT_NAV;
   const initials = name.split(" ").map((p) => p[0]).slice(0, 2).join("");
 
   const body = (
@@ -33,7 +37,7 @@ export function Sidebar({ name, cls, role }: { name: string; cls: string; role: 
       <div className="px-5 pt-6"><Logo /></div>
       <nav className="mt-8 flex-1 space-y-1 px-3" aria-label={tt("Негізгі мәзір")}>
         {nav.map(({ href, label, icon: Icon }) => {
-          const active = path === href || (href !== "/dashboard" && path.startsWith(href + "/") && !nav.some((n) => n.href !== href && n.href.startsWith(href) && path.startsWith(n.href)));
+          const active = path === href || (href !== "/dashboard" && href !== "/teacher" && path.startsWith(href + "/") && !nav.some((n) => n.href !== href && n.href.startsWith(href) && path.startsWith(n.href)));
           return (
             <Link key={href} href={href} onClick={() => setOpen(false)}
               className={`relative flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors ${active ? "text-brand-700" : "text-ink-soft hover:bg-brand-50/60 hover:text-ink"}`}>
@@ -52,7 +56,7 @@ export function Sidebar({ name, cls, role }: { name: string; cls: string; role: 
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy text-xs font-semibold text-white">{initials}</span>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold">{name}</p>
-          <p className="text-xs text-ink-faint">{role === "teacher" ? tt("Мұғалім") : tt("{cls} сынып", { cls })}</p>
+          <p className="text-xs text-ink-faint">{role === "teacher" ? (admin ? tt("Әкімші") : tt("Мұғалім")) : tt("{cls} сынып", { cls })}</p>
         </div>
         <form action="/api/auth/logout" method="post">
           <button className="grid size-8 place-items-center rounded-lg text-ink-faint hover:bg-white hover:text-red-600" aria-label={tt("Шығу")} title={tt("Шығу")}>

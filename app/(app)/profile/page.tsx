@@ -9,6 +9,8 @@ import { dssStudent } from "@/lib/dss";
 import { studentStats } from "@/lib/stats";
 import { Award, ClipboardList, TrendingUp } from "lucide-react";
 import { DirectionForm, PasswordForm } from "./forms";
+import { getTeacher } from "@/lib/teachers";
+import { subjectName } from "@/lib/subjects";
 import { getT } from "@/lib/i18n-server";
 
 export const metadata: Metadata = { title: "Профиль" };
@@ -18,10 +20,25 @@ export default async function Profile() {
   const tt = await getT();
   const s = await requireSession();
   if (s.role === "teacher") {
+    const acc = await getTeacher(s.sid);
     return (
       <>
-        <PageHeader eyebrow={tt("Профиль")} title={s.name} desc={tt("Мұғалім аккаунты.")} />
-        <div className="card p-6 text-sm text-ink-soft">{tt("Дерекқор: ")}<b className="text-navy">{storageMode()}</b>{tt(". Мұғалім құпиясөзі Students кестесінде өзгертіледі.")}</div>
+        <PageHeader eyebrow={tt("Профиль")} title={s.name} desc={s.admin ? tt("Әкімші аккаунты") : tt("Мұғалім аккаунты.")} />
+        {acc ? (
+          <div className="grid gap-6 lg:grid-cols-2">
+            <div className="card p-6 text-sm">
+              <dl className="grid grid-cols-[120px_1fr] gap-y-3">
+                <dt className="text-ink-faint">Email</dt><dd className="font-medium">{acc.email}</dd>
+                <dt className="text-ink-faint">{tt("Пәндер")}</dt><dd className="font-medium">{acc.subjects.length ? acc.subjects.map((x) => tt(subjectName(x))).join(", ") : "—"}</dd>
+                <dt className="text-ink-faint">{tt("Рөлі")}</dt><dd className="font-medium">{acc.admin ? tt("Әкімші") : tt("Мұғалім")}</dd>
+              </dl>
+              {acc.initialPw && <p className="mt-5 rounded-xl bg-amber-50 p-3 text-amber-800">{tt("Сіз әкімші берген бастапқы құпиясөзбен кірдіңіз. Оны өзіңіздікіне ауыстырыңыз.")}</p>}
+            </div>
+            <PasswordForm />
+          </div>
+        ) : (
+          <div className="card p-6 text-sm text-ink-soft">{tt("Дерекқор: ")}<b className="text-navy">{storageMode()}</b>{tt(". Мұғалім құпиясөзі Students кестесінде өзгертіледі.")}</div>
+        )}
       </>
     );
   }
