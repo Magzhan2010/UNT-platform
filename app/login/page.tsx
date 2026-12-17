@@ -17,7 +17,7 @@ export default async function LoginPage() {
           <h1 className="mt-4 text-4xl font-bold leading-[1.1] tracking-tight">{tt("Нақты ҰБТ сияқты.")}<br />{tt("Тек дайындық үшін.")}</h1>
           <p className="mt-4 text-brand-100/90">{tt("Таймер, пәндер арасында ауысу, Менделеев кестесі және әр нәтиженің толық талдауы — бәрі бір жерде.")}</p>
         </div>
-        <p className="relative z-10 text-sm text-brand-200/80">© Divergents Leadership School</p>
+        <p className="relative z-10 text-sm text-brand-200/80">© Divergents Leadership School · Developed by <span className="font-semibold text-white">Zhenis Magzhan</span></p>
         {/* decorative logo geometry */}
         <svg aria-hidden className="absolute -right-24 bottom-[-60px] h-[520px] w-[520px] opacity-[.12]" viewBox="0 0 1000 1000">
           <circle cx="380" cy="253" r="97" fill="#fff" className="origin-center animate-[fade-up_1.2s_ease-out_both]" />
@@ -33,6 +33,7 @@ export default async function LoginPage() {
           <p className="mt-1.5 text-sm text-ink-soft">{tt("Мектеп email-ы және мұғалім берген құпиясөз.")}</p>
           <div className="mt-8"><LoginForm /></div>
         </div>
+        <p className="absolute bottom-5 left-0 right-0 text-center text-xs text-ink-faint lg:hidden">Developed by <span className="font-semibold text-navy">Zhenis Magzhan</span></p>
       </section>
     </main>
   );
