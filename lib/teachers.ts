@@ -2,6 +2,8 @@
 // Only a salted hash of the password is kept; the plain password is shown once, right after creation or reset.
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
+import { promises as fs } from "node:fs";
+import path from "node:path";
 import { kv, kvGetJson, kvMgetJson, kvSetJson } from "./kv";
 import { SUBJECTS } from "./subjects";
 
@@ -33,10 +35,29 @@ const hash = (id: string, pw: string) => createHash("sha256").update(`teacher:${
 const same = (a: string, b: string) => a.length === b.length && timingSafeEqual(Buffer.from(a), Buffer.from(b));
 export const teacherIdFor = (email: string) => "t-" + createHash("sha1").update(email.trim().toLowerCase()).digest("hex").slice(0, 10);
 
+/**
+ * data/seed/Teachers.json — accounts prepared from the school's Teachers sheet (only password hashes).
+ * Each one is written to kv the first time it is missing; after that kv is the source of truth,
+ * so password changes, deactivation and admin rights made on the site are never overwritten.
+ */
+let seeded = false;
+async function ensureSeedTeachers(existing: Set<string>): Promise<boolean> {
+  if (seeded) return false;
+  seeded = true;
+  let list: TeacherAccount[] = [];
+  try {
+    list = JSON.parse(await fs.readFile(path.join(process.cwd(), "data", "seed", "Teachers.json"), "utf8")) as TeacherAccount[];
+  } catch { return false; }
+  const missing = list.filter((t) => !existing.has(`teacher:${t.id}`));
+  for (const t of missing) await kvSetJson(`teacher:${t.id}`, t);
+  return missing.length > 0;
+}
+
 let memo: { at: number; list: TeacherAccount[] } | null = null;
 export async function listTeachers(): Promise<TeacherAccount[]> {
   if (memo && Date.now() - memo.at < 5000) return memo.list;
-  const keys = await kv().keys("teacher");
+  let keys = await kv().keys("teacher");
+  if (await ensureSeedTeachers(new Set(keys))) keys = await kv().keys("teacher");
   const list = (await kvMgetJson<TeacherAccount>(keys)).filter((t): t is TeacherAccount => t != null);
   list.sort((a, b) => a.fullName.localeCompare(b.fullName, "kk"));
   memo = { at: Date.now(), list };
@@ -44,6 +65,7 @@ export async function listTeachers(): Promise<TeacherAccount[]> {
 }
 
 export async function getTeacher(id: string): Promise<TeacherAccount | null> {
+  if (!seeded) await listTeachers();
   return kvGetJson<TeacherAccount>(`teacher:${id}`);
 }
 

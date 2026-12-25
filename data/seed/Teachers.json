@@ -1,0 +1,386 @@
+[
+ {
+  "id": "t-d97ec84415",
+  "fullName": "Серикбаев Ерден",
+  "email": "yerden.serikbayev@dls.edu",
+  "position": "Principal",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "758e5a7aa7eb8c8ed6fa8e1465201b7fa4c5b56aa2a5c4fc56e0e9b1896679de",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-950af83594",
+  "fullName": "Асылбекұлы Әлішер",
+  "email": "alisher.asylbekuly@dls.edu",
+  "position": "Deputy Director of Academic Affairs",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "b1f7a202c1ec0deb792b3d8600a8dc4816fa2cbdc63a6133476f22b3d6aa23fa",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-973a917e8d",
+  "fullName": "Асанханова Анель",
+  "email": "anel.asankhanova@dls.edu",
+  "position": "Chemistry Teacher",
+  "subjects": [
+   "chemistry"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "9f54cc09af60f721b79c718b2a6a569e6b143859ff87d2996fbfd4aee4da0924",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-fbee93b812",
+  "fullName": "Бекболдыұлы Елжас",
+  "email": "yelzhas.bekboldyuly@dls.edu",
+  "position": "English Teacher",
+  "subjects": [
+   "english"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "0547dcbb0cdf12dfb23a150cdcc61d121c248bf7f6a14dc4ffce62ec88ff60a3",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-87989452f6",
+  "fullName": "Рахымберді Думан",
+  "email": "duman.rakhymberdi@dls.edu",
+  "position": "Geography Teacher",
+  "subjects": [
+   "geography"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "5b59543dd08f16a1312bbdeee740bb9bb06ad5f7318c3410a91158308966fa20",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-ff821a05c9",
+  "fullName": "Анурбек Әли",
+  "email": "ali.anurbek@dls.edu",
+  "position": "11th Grade Mentor",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "39fab59578fce8dfefe81931a9bcf4797da0f92b71f0b6d9d2d1f72040b58d69",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-d8c6bb6168",
+  "fullName": "Мукаева Малика",
+  "email": "malika.mukayeva@dls.edu",
+  "position": "Russian Language Teacher",
+  "subjects": [
+   "reading_literacy"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "f11acf80a06e23acd01c6fa50cf8bdb37cbf4c935af6574d601d2950eb4f7b44",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-708a47803f",
+  "fullName": "Қуаныш Ақназар",
+  "email": "aknazar.kuanysh@dls.edu",
+  "position": "IT",
+  "subjects": [
+   "informatics"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "4d286cb115982b35b3bd79cb8ba392550922921759eef8e80345a2f23f2b6959",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-a0fe50628a",
+  "fullName": "Калабаева Малика",
+  "email": "malika.kalabayeva@dls.edu",
+  "position": "Physics Teacher",
+  "subjects": [
+   "physics"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "957a0af79a5b8240e84dab47bc364390f887634bbc288af9a051fe62974f5497",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-71985ccabe",
+  "fullName": "Султанбекова Айша",
+  "email": "sultanbekova.aisha@dls.edu",
+  "position": "Biology Teacher",
+  "subjects": [
+   "biology"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "e7cf3b6840fb7d79cbb9ec2dc642caae1fbb8fae59f07d894cf304ea64c571d3",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-939307e836",
+  "fullName": "Danday Amokachi",
+  "email": "danday.amokachi@dls.edu",
+  "position": "",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "2168e9331f73664407cc90ae045c0011e88cd430a40f48f7a7e268b76209b196",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-50c05fe1bd",
+  "fullName": "Бекенов Заңғар",
+  "email": "zangar.bekenov@dls.edu",
+  "position": "Career Counselor / 7th Grade Mentor",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "8bf23b6d79f0b24243395a5e2b52a48b808625e628fd45666a38792e58adb6b8",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-af49868272",
+  "fullName": "Палаубек Бейбарыс",
+  "email": "beibarys.palaubek@dls.edu",
+  "position": "8th Grade Mentor",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "f9b96b5042b5c5c1a15b7a95ddcc5ad92c4a315cea04f06388482c0df7fdcd43",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-b72ff3ad4c",
+  "fullName": "Өтебаш Елдос",
+  "email": "yeldos.otebash@dls.edu",
+  "position": "9th Grade Mentor/ English Teacher",
+  "subjects": [
+   "english"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "851bacfc7d1828b135c743347fa22d46209e1a0faf1854a4dd45ffb84c68c080",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-84f2c58136",
+  "fullName": "Сайлаубеков Бекжан",
+  "email": "bekzhan.sailaubekov@dls.edu",
+  "position": "10th Grade Mentor",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "9910786305ba5a0e46a78fd28e804abf5cc9fcb4ca52e50b0df39fbee46a56e1",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-948e913996",
+  "fullName": "Ерболұлы Мират",
+  "email": "mirat.yerboluly@dls.edu",
+  "position": "P.E. Teacher",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "b372c5bfedab6dec720651e8d0355c2b813f1c4cc778cf18c910f782c1e87ef2",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-e72be21b62",
+  "fullName": "Ақберген Ақерке",
+  "email": "akerke.akbergen@dls.edu",
+  "position": "English Teacher",
+  "subjects": [
+   "english"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "4dfa4405dd46a234ff4c80314037a3568e4e82ce425c51618f7f315bde3effdb",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-2106b82f8d",
+  "fullName": "Тобыкбаева Бакытгуль",
+  "email": "bakytgul.tobykbayeva@dls.edu",
+  "position": "Kazakh Language Teacher",
+  "subjects": [
+   "reading_literacy"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "08a63518d2eeae9943d02fbdfe032c03a5db8a8d397de7931239423e29c21225",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-cf8f3a0a0d",
+  "fullName": "Кабатов Жандос",
+  "email": "zhandos.kabatov@dls.edu",
+  "position": "Computer Science Teacher",
+  "subjects": [
+   "informatics"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "b2055eebc0eb5726c3745a24bd68e5fbc10b2134063ed2307b6802f3cfd897b2",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-cac042cfca",
+  "fullName": "Батырқанова Маржангүл",
+  "email": "marzhangul.batyrkanova@dls.edu",
+  "position": "Russian Language Teacher",
+  "subjects": [
+   "reading_literacy"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "836a29efafa0d257f38d112f136606fb8fc89f837624e842dbbd42dea80412df",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-45855a6103",
+  "fullName": "Абдрахман Абзал",
+  "email": "abzal.abdrakhman@dls.edu",
+  "position": "Mathematics Teacher",
+  "subjects": [
+   "math",
+   "math_literacy"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "6d554860a78e36300140a433383a420dfefda0c5a533c5753d8853dd7c0ae4ce",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-3c83f09b2e",
+  "fullName": "Қаппасова Назгүл",
+  "email": "nazgul.kappasova@dls.edu",
+  "position": "Kazakh Language Teacher",
+  "subjects": [
+   "reading_literacy"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "dac9e90ef6eb4dc81d781e33b9b0d8a9e9ff3193ef71c81cc852a72afdd1234e",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-006a929e07",
+  "fullName": "Копжасарова Еркеш",
+  "email": "yerkesh.kopzhasarova@dls.edu",
+  "position": "Chemistry Teacher",
+  "subjects": [
+   "chemistry"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "eb9b2148181d4509b12965ddb340332726d3e99cd9e348718d7c865155fbc911",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-64dcc1a4b3",
+  "fullName": "Корпебаева Марзия",
+  "email": "marziya.korpebayeva@dls.edu",
+  "position": "Mathematics Teacher",
+  "subjects": [
+   "math",
+   "math_literacy"
+  ],
+  "admin": false,
+  "active": true,
+  "pwHash": "ef61201187e1e169ee33c868c4aed44be798c92ad380afe59b38f7a071314d03",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ },
+ {
+  "id": "t-6a5bb783ab",
+  "fullName": "Тұрсынақын Нұрмұхамед",
+  "email": "nurmukhamed.tursynakyn@dls.edu",
+  "position": "Drone Instructor / Teacher",
+  "subjects": [],
+  "admin": false,
+  "active": true,
+  "pwHash": "397efc1f7f3450cf1d6b54ef5ef264cdda0372a257be87caddccc499b057d5f7",
+  "pwSetAt": "2026-12-25T05:00:00.000Z",
+  "initialPw": true,
+  "createdAt": "2026-12-25T05:00:00.000Z",
+  "createdBy": "DSS 2026-27 · Teachers"
+ }
+]
